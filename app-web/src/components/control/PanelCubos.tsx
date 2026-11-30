@@ -48,8 +48,8 @@ export default function PanelCubos({ esclavos, telemetria, latencias, ritmo }: {
   const lat = resumenLatencia(latencias)
   const colorLat = (ms: number, lento = 120) => (ms <= lento ? 'var(--color-online)' : ms <= lento * 2 ? '#f1c21b' : 'var(--color-offline)')
   const conBateria = Object.values(telemetria).some(t => t.mv !== undefined && t.mv !== -1)
-  const columnas = `24px minmax(0,1.4fr) 42px 34px ${conBateria ? '46px ' : ''}minmax(0,1fr)`
-  const cab: React.CSSProperties = { fontSize: '9px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-paper-faint)' }
+  const columnas = `minmax(24px,max-content) minmax(0,1.4fr) 42px 34px ${conBateria ? '46px ' : ''}minmax(0,1fr)`
+  const cab: React.CSSProperties = { fontSize: '9px', letterSpacing: '0.02em', textTransform: 'uppercase', color: 'var(--color-paper-faint)' }
   const nConectados = esclavos.length
 
   return (

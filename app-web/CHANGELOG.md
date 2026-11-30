@@ -17,6 +17,7 @@ Las versiones de 0.1.0 a 0.8.0 se asignaron después, a partir de los hitos del 
 <!-- tabla-versiones:inicio -->
 | Versión | Hito | Qué cambió |
 |---|---|---|
+| **0.14.9** | Intentos anteriores tenues en el grafo | Mientras se juega, los recorridos de los intentos anteriores de la sesión quedan en el grafo como una huella tenue y el intento en curso se ve nítido y centrado; en los informes todos los recorridos se ven sin atenuar. |
 | **0.14.8** | Riel vertical para las vistas de Control | Control Mago de Oz, Vista del jugador y Vista de observador pasan a un riel vertical a la izquierda, con ícono y texto: expandido en pantallas anchas, contraído a íconos en las angostas y como fila en el celular. |
 | **0.14.7** | Subsección visible en Control Mago de Oz | La pestaña dice completo «1 · Control Mago de Oz» y, al entrar, Control, Vista del jugador y Vista de observador quedan en una subsección siempre visible bajo las pestañas, en lugar de un menú desplegable. |
 | **0.14.6** | Control Mago de Oz agrupa sus tres vistas | La pestaña «1 · Control Mago de Oz» despliega Control, Vista del jugador y Vista de observador; las demás pestañas quedan como 2 · Tutorial, 3 · Simulación y 4 · Informes. |
@@ -46,6 +47,15 @@ Las versiones de 0.1.0 a 0.8.0 se asignaron después, a partir de los hitos del 
 \* Versión interna, desarrollada en el repositorio privado de la tesis antes de que empezara el historial público (numerada a partir de los hitos de su historial de commits). El historial público empieza en la **0.11.0**.
 <!-- tabla-versiones:fin -->
 
+
+## 0.14.9 · intentos anteriores tenues en el grafo
+
+- **Intentos anteriores tenues:** en Control, Observador, Simulación y Tutorial, los recorridos de los intentos anteriores de la sesión quedan en el grafo con poca opacidad y un grosor corto (más grueso = más repetido); el intento en curso va opaco y centrado. Se conservan hasta cerrar la sesión. En los informes no se atenúan.
+- **Corrección:** con el grafo siguiendo al jugador, la foto de fondo del intento nuevo salía sin el recorrido del anterior; ahora se dibuja antes de tomarla.
+- **Riel con nombres:** contraído, el riel muestra Control, Jugador y Observador bajo cada ícono.
+- **Celular:** en vertical (360-414 px) los cubos se ven completos y sin barra horizontal en las seis vistas; sin elementos sobremontados; flechas en lugar de palabras en el Tutorial; botones de 44 px (T-032, auditoría en siete anchos).
+- **Guía de encendido gráfica:** esquema de conexiones y siete pasos con ícono, detalle plegado.
+- **Seguimiento automático:** tras «Ver todo» o mover el grafo a mano, la siguiente jugada vuelve a centrar la posición actual; la vista completa queda al terminar (victoria o bloqueo). El Observador ahora también la abre con el bloqueo.
 
 ## 0.14.8 · riel vertical para las vistas de control
 

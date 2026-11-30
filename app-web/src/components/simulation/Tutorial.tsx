@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import BotonesMarcadorEeg from '../BotonesMarcadorEeg'
 import { useMemo, useRef, useState } from 'react'
 import {
@@ -284,7 +285,7 @@ function Tutorial({ level, operatorId, participante, onComplete, onGoToLevel, on
         <Panel style={{ padding: '22px 24px' }}>
           <div style={{ ...sectionLabel, color: 'var(--color-blue)' }}>Nivel {level} de 5 · {level} par{level > 1 ? 'es' : ''} de fichas</div>
           <div style={{ fontSize: '26px', fontWeight: 700, margin: '6px 0 16px' }}>{info.titulo}</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'flex-end', marginBottom: '18px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-4)', alignItems: 'flex-end', marginBottom: 'var(--space-4)' }}>
             <div>
               <div style={{ ...sectionLabel, marginBottom: '8px' }}>Así empieza</div>
               <div className="mini-tablero"><MiniBoard pattern={startPattern} size={30} /></div>
@@ -316,7 +317,7 @@ function Tutorial({ level, operatorId, participante, onComplete, onGoToLevel, on
         }}>
           {/* aria-live: el lector de pantalla lee cada mensaje nuevo del
               entrenador (acierto, error explicado, pista) sin mover el foco. */}
-          <div aria-live="polite" aria-atomic="true" style={{ flex: 1, minWidth: '260px' }}>
+          <div aria-live="polite" aria-atomic="true" style={{ flex: 1, minWidth: 'min(100%, 260px)' }}>
             <div style={{ ...sectionLabel, color: TONE_COLOR[feedback.tone] }}>
               Nivel {level} · {feedback.tone === 'error' ? 'Movimiento no permitido' : feedback.tone === 'warn' ? 'Atención' : feedback.tone === 'ok' ? 'Correcto' : 'Guía'}
             </div>
@@ -360,14 +361,14 @@ function Tutorial({ level, operatorId, participante, onComplete, onGoToLevel, on
             <button onClick={() => reset('jugando')} style={sessionBtn(true, 'var(--color-line-strong)')}>Repetir nivel</button>
             <BotonInformeNivel onClick={() => setInformeAbierto(true)} pares={level} intentos={intentosDelNivel.length} />
             {level < 5
-              ? <button onClick={() => onGoToLevel(level + 1)} style={{ ...sessionBtn(true, 'var(--color-blue)'), fontSize: '15px' }}>Siguiente nivel →</button>
+              ? <button aria-label="Siguiente nivel" title="Siguiente nivel" className="tutorial-avanzar" onClick={() => onGoToLevel(level + 1)} style={{ ...sessionBtn(true, 'var(--color-blue)'), fontSize: '15px' }}><span>Siguiente nivel</span><ChevronRight size={20} aria-hidden /></button>
               : <button onClick={onFinishAll} style={{ ...sessionBtn(true, 'var(--color-blue)'), fontSize: '15px' }}>Ir a simulación libre →</button>}
           </div>
         </Panel>
       )}
 
       {phase !== 'intro' && (
-        <Panel>
+        <Panel className="tutorial-tablero">
           <SectionTitle right={
             <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <span style={{ fontSize: '11px', color: 'var(--color-paper-faint)' }}>toca y toca, o arrastra</span>

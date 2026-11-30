@@ -11,6 +11,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import Cube from '../Cube'
 import IndicadorBateria from './IndicadorBateria'
+import { FilaTablero, SelectorCasilla } from './FilaTablero'
 import { PuntoConexion } from '../../ui/brand'
 import type { PPAPhase } from '../../core/ppa/ppaColors'
 
@@ -63,15 +64,15 @@ export default function TableroFisico({
       if (!el) continue
       const rect = el.getBoundingClientRect()
       const prev = antes.current.get(id)
-      if (prev) {
+      if (prev && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         if (pos.levantado && !prev.levantado && pos.casilla === prev.casilla) {
           el.animate([{ transform: 'none' }, { transform: LEVANTADO }], { duration: 180, easing: EASE })
         } else if (!pos.levantado && prev.levantado && pos.casilla === prev.casilla) {
           el.animate([{ transform: LEVANTADO }, { transform: 'none' }], { duration: 160, easing: EASE })
         } else if (pos.casilla !== prev.casilla) {
           // Desde donde estaba (flotando o apoyado) hasta su casilla nueva.
-          const dx = (prev.rect.left - rect.left) / zoom
-          const dy = (prev.rect.top - rect.top) / zoom
+          const dx = prev.rect.left - rect.left
+          const dy = prev.rect.top - rect.top
           el.animate(
             [{ transform: `translate(${dx}px, ${dy}px)${prev.levantado ? ' scale(1.06)' : ''}` }, { transform: pos.levantado ? LEVANTADO : 'none' }],
             { duration: 260, easing: EASE })
@@ -88,18 +89,19 @@ export default function TableroFisico({
   }
 
   return (
-    <div style={{ display: 'flex', gap: '6px', flexWrap: 'nowrap', justifyContent: 'center', zoom, paddingTop: `${ALTURA_LEVANTADO + 4}px` }}>
+    <div className="tablero-seleccion">
+    <FilaTablero className="tablero-fisico" casillas={celdas.length} anchoCubo={72 * zoom}>
       {celdas.map((celda, i) => {
         const levantado = levantados.find(l => l.origen === i)
         const vacia = celda.id === 0
         return (
-          <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-            <div style={{ position: 'relative' }}>
+          <div key={i} className="tablero-celda">
+            <div style={{ position: 'relative', width: '100%' }}>
               {/* La casilla (vacía o con su cubo) */}
               <div ref={vacia ? undefined : registrar(celda.id)}>
                 <Cube id={celda.id}
                   isSelected={!vacia && seleccionado === celda.id}
-                  onSelect={id => { if (id !== 0) onSelect?.(id) }}
+                  onSelect={onSelect}
                   isLegalTarget={vacia && celda.legal}
                   visual={vacia && levantado ? { hex: 'rgba(128,128,128,0.25)' } : celda.visual} />
               </div>
@@ -109,7 +111,7 @@ export default function TableroFisico({
                   position: 'absolute', inset: 0, transform: LEVANTADO,
                   filter: 'drop-shadow(0 14px 10px rgba(0,0,0,0.55))', pointerEvents: 'none',
                 }}>
-                  <Cube id={levantado.id} isSelected={false} onSelect={() => {}} visual={levantado.visual} />
+                  <Cube id={levantado.id} isSelected={false} visual={levantado.visual} />
                 </div>
               )}
             </div>
@@ -118,8 +120,8 @@ export default function TableroFisico({
             )}
             {celdas.some(c => c.bateria) && (
               celda.bateria
-                ? <IndicadorBateria pct={celda.bateria.pct} titulo={celda.bateria.titulo} />
-                : <div style={{ height: '11px' }} />
+                ? <span className="bateria-cubo"><IndicadorBateria pct={celda.bateria.pct} titulo={celda.bateria.titulo} /></span>
+                : <div style={{ height: '12px' }} />
             )}
             {mostrarPresencia && (
               <div title={`Casilla ${primeraCasilla + i + 1} — la base ${celda.presente ? 'detecta un cubo' : 'no detecta nada'}`} style={{
@@ -129,11 +131,14 @@ export default function TableroFisico({
               }} />
             )}
             {mostrarCasillas && (
-              <span style={{ fontSize: '10px', color: 'var(--color-paper-faint)', fontFamily: 'var(--font-mono)' }}>{primeraCasilla + i + 1}</span>
+              <span className="numero-casilla">{primeraCasilla + i + 1}</span>
             )}
           </div>
         )
       })}
+    </FilaTablero>
+    {onSelect && <SelectorCasilla ids={celdas.map(c => c.id)} primera={primeraCasilla}
+      elegido={seleccionado} alElegir={i => onSelect(celdas[i].id)} />}
     </div>
   )
 }

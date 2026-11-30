@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { PageFrame, Panel, PersonField, Badge, SectionTitle } from '../ui/brand'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { PageFrame, Panel, Badge } from '../ui/brand'
 import { LEVELS } from '../core/simulation/tutor'
 import Tutorial from './simulation/Tutorial'
 
@@ -18,10 +19,9 @@ function saveProgress(p: Record<number, number>) {
   try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)) } catch { /* sin almacenamiento */ }
 }
 
-function TutorialTab({ operatorId, participante, setParticipante, onGoToFreeSim }: {
+function TutorialTab({ operatorId, participante, onGoToFreeSim }: {
   operatorId: string
   participante: string
-  setParticipante: (name: string) => void
   onGoToFreeSim: () => void
 }) {
   const [progress, setProgress] = useState<Record<number, number>>(loadProgress)
@@ -42,16 +42,12 @@ function TutorialTab({ operatorId, participante, setParticipante, onGoToFreeSim 
   const toolbar = (
     <Panel style={{ padding: '10px 16px' }}>
       <div className="sim-toolbar" style={{ alignItems: 'stretch' }}>
-        <div style={{ width: '230px', maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '6px', justifyContent: 'center' }}>
-          <PersonField label="Quién hace el tutorial" value={participante} onConfirm={setParticipante} onClear={() => setParticipante('')} />
-          <div style={{ fontSize: '11px', color: 'var(--color-paper-faint)' }}>
-            Operador en sesión: <span style={{ color: operatorId ? 'var(--color-paper-dim)' : undefined }}>{operatorId || 'sin confirmar'}</span>
+        <div className="tutorial-selector">
+          <div className="tutorial-selector__cabecera">
+            <button type="button" className="paso-nivel" aria-label="Nivel anterior" title="Nivel anterior" disabled={level === 1} onClick={() => setLevel(level - 1)}><ChevronLeft aria-hidden size={20} /></button>
+            <span>Nivel {level} de 5 · {done} superados</span>
+            <button type="button" className="paso-nivel" aria-label="Nivel siguiente" title="Nivel siguiente" disabled={level === 5} onClick={() => setLevel(level + 1)}><ChevronRight aria-hidden size={20} /></button>
           </div>
-        </div>
-        <div style={{ flex: 1, minWidth: '320px' }}>
-          <SectionTitle right={<span style={{ fontSize: '11px', color: 'var(--color-paper-faint)' }}>{done}/5 superados · se recomienda ir en orden · <span style={{ color: 'var(--color-caution)' }}>★★★</span> sin errores, pistas ni deshacer</span>}>
-            Niveles · pares
-          </SectionTitle>
           <div className="niveles-tutorial" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '6px' }}>
             {[1, 2, 3, 4, 5].map(n => {
               const stars = progress[n] ?? 0
@@ -88,6 +84,11 @@ function TutorialTab({ operatorId, participante, setParticipante, onGoToFreeSim 
             })}
           </div>
         </div>
+        <details className="datos-practica">
+          <summary>Datos del tutorial</summary>
+          <p>Participante: {participante}. Operador: {operatorId || 'sin confirmar'}.</p>
+          <p>Se recomienda ir en orden. Ganas tres estrellas al completar el nivel sin errores, pistas ni deshacer.</p>
+        </details>
       </div>
     </Panel>
   )

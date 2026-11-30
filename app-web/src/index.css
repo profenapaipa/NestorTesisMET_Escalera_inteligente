@@ -313,6 +313,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* Riel de las vistas de Control Mago de Oz (2026-11-27). */
 .riel-control__corto { display: none; }
+/* Contraído: debajo de cada ícono, su nombre corto, para reconocerlo de un vistazo. */
+.riel-control:not(.riel-control--abierto) .riel-control__corto { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .01em; text-align: center; line-height: 1.1; }
 .riel-control__boton:hover { background: color-mix(in srgb, var(--color-paper) 7%, transparent) !important; }
 .riel-control__boton:focus-visible, .riel-control__plegar:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
 @media (max-width: 760px) {
@@ -323,4 +325,72 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .riel-control__texto { display: none !important; }
   .riel-control__corto { display: inline; font-size: 12px; font-weight: 700; }
   .riel-control__plegar { display: none !important; }
+}
+
+/* Controles de sesión y navegación por niveles. */
+.pestana__movil { display: none; }
+.tiempo-intento { display: inline-block; margin-block-start: var(--space-2); }
+.acciones-intento { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tutorial-selector { flex: 1 1 32rem; min-width: 0; }
+.tutorial-selector__cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-1); font-weight: 600; }
+.paso-nivel { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-line-strong); border-radius: var(--radius); color: var(--color-paper); cursor: pointer; }
+.paso-nivel:disabled { border-color: var(--color-line); color: var(--color-paper-faint); cursor: default; }
+.paso-nivel:enabled:hover { background: var(--color-line); }
+.datos-practica, .verificacion-previa { color: var(--color-paper-dim); font-size: 13px; line-height: 1.5; }
+.verificacion-previa { width: 100%; }
+.datos-practica { align-self: center; max-width: 32rem; }
+.datos-practica p { margin-block: var(--space-1); }
+.datos-practica summary, .verificacion-previa summary { cursor: pointer; font-weight: 600; color: var(--color-paper); }
+.verificacion-previa summary { margin-bottom: var(--space-1); }
+.control-objetivo { display: flex; justify-content: center; gap: var(--space-1); padding: var(--space-1); }
+.control-objetivo__casilla { flex: 0 1 34px; min-width: 0; display: grid; justify-items: center; gap: var(--space-1); }
+.historial-control { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-3); overflow-wrap: anywhere; }
+.sim-bench__left > *, .marco-pagina > * { flex-shrink: 0; }
+:where(button, summary, select, input, [role="button"]):focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
+
+@media (max-width: 768px) {
+  :root { --tamano-objetivo: 44px; --texto-auxiliar: 12px; }
+  :where(button, summary, select, [role="button"]) { min-block-size: var(--tamano-objetivo); }
+  .mediacion-umbral summary { min-height: var(--tamano-objetivo) !important; }
+  .datos-practica summary, .verificacion-previa summary { align-content: center; }
+  .sim-toolbar { align-items: center; gap: var(--space-2) var(--space-4); }
+  .datos-practica { flex-basis: 100%; }
+  .acciones-intento button { padding-inline: var(--space-3) !important; }
+  .tutorial-tablero { order: -1; }
+  .tutorial-avanzar span { display: none; }
+  .tutorial-avanzar { justify-content: center; }
+  .aviso-regla { min-height: 56px !important; }
+  .panel-mediacion circle { transition: none; }
+}
+@media (max-width: 760px) {
+  .barra-superior { gap: 0; }
+  .barra-pestanas { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); mask-image: none; }
+  .barra-pestanas .pestana { justify-content: center; padding: var(--space-1) !important; letter-spacing: 0 !important; font-family: var(--font-sans) !important; font-size: 13px !important; text-transform: none !important; }
+  .pestana svg, .pestana__grupo, .pestana .pestana__corta { display: none; }
+  .pestana__movil { display: inline; }
+  .riel-control { justify-content: stretch; }
+  .riel-control .riel-control__boton { flex: 1 1 0; flex-direction: row !important; justify-content: center; gap: var(--space-1) !important; }
+  .riel-control .riel-control__corto { font-size: var(--texto-auxiliar) !important; }
+  .guia-vista { padding: 0 var(--space-3) !important; }
+  .marco-pagina { gap: var(--space-2) !important; }
+  .marco-pagina > header > div:first-child { gap: var(--space-2) !important; }
+  .marco-pagina > header h1 { font-size: 16px !important; }
+  .marco-pagina > header > div:first-child > svg { width: 30px; }
+  .marco-pagina > header > div:last-child { display: none; }
+  .marco-pagina > header > div:first-child > div { margin-left: 0 !important; }
+  .nivel-tutorial__pie { font-size: var(--texto-auxiliar) !important; }
+  .mediacion-banda .mediacion-anillos { display: grid !important; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1) !important; }
+  .mediacion-banda .ppa-boton { flex-direction: column; padding: var(--space-2) var(--space-1) !important; }
+  .mediacion-banda .ppa-boton > div { text-align: center !important; font-size: var(--texto-auxiliar) !important; }
+  .mediacion-banda .mediacion-separador { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riel-control, .guia-vista svg, .panel-mediacion circle { transition: none !important; }
+}
+
+/* Suelo tipográfico de 12 px en el celular: muchos rótulos de las vistas llevan
+   su tamaño en línea (9 a 11,5 px). El atributo style de React lo expone. */
+@media (max-width: 760px) {
+  :is([style*="font-size: 9px"], [style*="font-size: 10px"], [style*="font-size: 10.5px"], [style*="font-size: 11px"], [style*="font-size: 11.5px"]) { font-size: 12px !important; }
+  input[type="range"], label:has(> input[type="checkbox"]) { min-block-size: var(--tamano-objetivo, 44px); align-items: center; }
 }

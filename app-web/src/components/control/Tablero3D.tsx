@@ -7,6 +7,7 @@ import {
   type Camara, type CaraRol, type Escena, type RolBandeja, type Vec3,
 } from './proyeccion3d'
 import LeyendaLED from './LeyendaLED'
+import { SelectorCasilla } from './FilaTablero'
 import { pasoEfecto, duracionEfecto } from '../../core/ppa/efectosCubo'
 import { Volume2, VolumeX } from 'lucide-react'
 import { playEncaje, sonidoEncajeActivo, fijarSonidoEncaje, suscribirSonidoEncaje } from '../../core/utils/sonidoEncaje'
@@ -30,6 +31,7 @@ type Tablero3DProps = {
   /** Simulación: clic en una casilla (índice local de `celdas`), ocupada o vacía. Si falta, solo se
    *  puede seleccionar cubos con `onSelect`. */
   onCasilla?: (indiceLocal: number) => void
+  deshabilitado?: boolean
   /** Obsoleto: el tablero se ajusta solo al ancho de su contenedor. */
   ajuste?: number
   /** Tono de los cubos de equipo (solo para comparar variantes; por omisión el elegido). */
@@ -1062,6 +1064,7 @@ export default function Tablero3D({
   acabado = 'minimalista',
   equipoDe,
   onCasilla,
+  deshabilitado = false,
   tono = TONO_POR_OMISION,
   camaraPrueba,
   leyenda = true,
@@ -1075,12 +1078,14 @@ export default function Tablero3D({
   const poly = (v: readonly Vec3[]) => E.pts(v)
 
   // El tablero se ajusta al ancho disponible (sin barra de desplazamiento horizontal): la escena de 1020 × 290
-  // se escala con `zoom` al ancho del contenedor, entre 0,3 y 1,35.
+  // se escala con `zoom` al ancho efectivo de su columna, incluso si mide menos de 306 px.
   const [escala, setEscala] = useState(1)
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     if (!viewport) return
-    const medir = () => setEscala(Math.min(1.35, Math.max(0.3, viewport.clientWidth / ANCHO_ESCENA)))
+    const medir = () => {
+      if (viewport.clientWidth > 0) setEscala(Math.min(1.35, viewport.clientWidth / ANCHO_ESCENA))
+    }
     medir()
     const ro = new ResizeObserver(medir)
     ro.observe(viewport)
@@ -1210,7 +1215,7 @@ export default function Tablero3D({
 
   return (
     <>
-      <div className="tablero3d-marco">
+      <div className="tablero3d-marco tablero-seleccion">
       <div
         ref={viewportRef}
         className="tablero3d-viewport"
@@ -1220,7 +1225,8 @@ export default function Tablero3D({
         data-source-zoom={zoom}
         data-projection="camara-estenopeica-svg"
       >
-        <div className={`tablero3d-stage tablero3d-stage--${acabado}`} style={{ zoom: escala }}>
+        <div className={`tablero3d-stage tablero3d-stage--${acabado}`}
+          style={{ zoom: escala, '--texto-casilla': `${Math.max(12, 12 / escala)}px` } as React.CSSProperties}>
           <svg
             className="tablero3d-svg"
             viewBox={`0 0 ${ANCHO_ESCENA} ${ALTO_ESCENA}`}
@@ -1363,6 +1369,9 @@ export default function Tablero3D({
         </div>
       </div>
       <BotonSonidoEncaje />
+      {(onCasilla || onSelect) && <SelectorCasilla ids={celdas.map((c, i) => levantados.find(l => l.origen === i)?.id ?? c.id)}
+        primera={primeraCasilla} elegido={seleccionado} permiteVacia={Boolean(onCasilla)} disabled={deshabilitado}
+        alElegir={i => onCasilla ? onCasilla(i) : onSelect?.(levantados.find(l => l.origen === i)?.id ?? celdas[i].id)} />}
       </div>
       <div className="tablero3d-sr-only" data-testid="control-board-3d-summary">
         Vista 3D del tablero. {resumen.join(' ')}

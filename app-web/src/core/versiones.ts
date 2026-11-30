@@ -29,6 +29,20 @@ const c = (texto: string): Cambio => ({ tipo: 'correccion', texto })
 
 export const HISTORIAL_VERSIONES: Version[] = [
   {
+    version: '0.14.9', publica: true,
+    titulo: 'Intentos anteriores tenues en el grafo',
+    cambios: 'Mientras se juega, los recorridos de los intentos anteriores de la sesión quedan en el grafo como una huella tenue y el intento en curso se ve nítido y centrado; en los informes todos los recorridos se ven sin atenuar.',
+    detalle: [
+      m('Mientras se juega, los recorridos de los intentos anteriores de la sesión quedan en el grafo como una huella tenue y delgada (más grueso = más repetido) y el intento en curso va opaco y centrado. Se conservan hasta cerrar la sesión; en los informes se ven todos sin atenuar.'),
+      c('Con el grafo siguiendo al jugador, la foto de fondo del intento nuevo salía sin el recorrido del intento anterior: ahora se dibuja antes de tomarla.'),
+      m('El riel de Control, Jugador y Observador muestra, contraído, el nombre corto bajo cada ícono para reconocerlo de un vistazo.'),
+      m('Seguimiento automático del grafo: mientras se juega, la vista vuelve a centrarse en la posición actual en cuanto hay una jugada nueva, aunque antes se haya pulsado «Ver todo» o movido el grafo a mano. Todo el grafo se ve solo al terminar el intento (victoria o bloqueo) o a pedido.'),
+      c('La Vista de observador no abría el grafo completo cuando el intento terminaba en bloqueo: solo lo hacía con la victoria.'),
+      m('Versión de celular: en vertical (360 a 414 px) los pares de cubos se ven completos y sin barra horizontal en las seis vistas con tablero; nada queda sobremontado y algunas palabras pasan a íconos (flechas de nivel en el Tutorial), con botones táctiles de al menos 44 px. Auditado con capturas en siete anchos.'),
+      m('Guía de encendido más gráfica, en PC y celular: esquema de conexiones, siete pasos con ícono y el detalle técnico plegado.'),
+    ],
+  },
+  {
     version: '0.14.8', publica: true,
     titulo: 'Riel vertical para las vistas de Control',
     cambios: 'Control Mago de Oz, Vista del jugador y Vista de observador pasan a un riel vertical a la izquierda, con ícono y texto: expandido en pantallas anchas, contraído a íconos en las angostas y como fila en el celular.',

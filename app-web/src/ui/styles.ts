@@ -13,7 +13,7 @@ export const panel: CSSProperties = {
 }
 
 export const sectionLabel: CSSProperties = {
-  fontFamily: 'var(--font-mono)', fontSize: '10px', fontWeight: 600,
+  fontFamily: 'var(--font-mono)', fontSize: 'var(--texto-auxiliar, 10px)', fontWeight: 600,
   letterSpacing: '0.1em', color: 'var(--color-paper-faint)', textTransform: 'uppercase',
 }
 

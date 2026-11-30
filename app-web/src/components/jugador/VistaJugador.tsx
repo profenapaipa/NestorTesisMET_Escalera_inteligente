@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from 'react'
 import TableroFisico from '../control/TableroFisico'
+import { FilaTablero } from '../control/FilaTablero'
 import { suscribirVistaJugador, type VistaJugadorSnapshot } from '../../core/control/vistaJugador'
 import { countdownSemaforo } from '../../ui/styles'
 import { PPA_HEX } from '../../core/ppa/ppaColors'
@@ -38,20 +39,20 @@ function mensaje(s: VistaJugadorSnapshot): { titulo: string; texto?: string; col
 
 function TableroObjetivo({ celdas, primeraCasilla, actuales }: { celdas: number[]; primeraCasilla: number; actuales: number[] }) {
   return (
-    <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+    <FilaTablero className="tablero-objetivo" casillas={celdas.length} anchoCubo={48}>
       {celdas.map((id, k) => (
-        <div key={k} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-          <div style={{
-            width: '48px', height: '48px', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '20px', fontWeight: 700, color: '#fff',
+        <div key={k} className="tablero-celda">
+          <div className="tablero-cubo" style={{
+            borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontWeight: 700, color: '#fff',
             background: id === 0 ? 'transparent' : id <= 5 ? AZUL : ROJO,
             border: id === 0 ? '2px dashed var(--color-line-strong)' : 'none',
-            outline: actuales[k] === id ? 'none' : '3px solid var(--color-offline)', outlineOffset: '3px',
+            boxShadow: actuales[k] === id ? 'none' : 'inset 0 0 0 3px var(--color-offline)',
           }}>{id || ''}</div>
-          <span style={{ fontSize: '12px', color: 'var(--color-paper-faint)', fontFamily: 'var(--font-mono)' }}>{primeraCasilla + k + 1}</span>
+          <span className="numero-casilla">{primeraCasilla + k + 1}</span>
         </div>
       ))}
-    </div>
+    </FilaTablero>
   )
 }
 
@@ -63,7 +64,7 @@ export default function VistaJugador({ enVentana = false }: { enVentana?: boolea
 
   const fondo: React.CSSProperties = {
     flex: 1, minHeight: enVentana ? '100vh' : 0, display: 'flex', flexDirection: 'column', alignItems: 'center',
-    justifyContent: 'center', gap: '28px', padding: '24px', boxSizing: 'border-box', overflow: 'auto',
+    justifyContent: 'safe center', gap: 'clamp(16px, 3vw, 28px)', padding: 'clamp(8px, 2.5vw, 24px)', boxSizing: 'border-box', overflowY: 'auto', minWidth: 0,
     background: 'var(--color-bg)', color: 'var(--color-paper)', fontFamily: 'var(--font-sans)', position: 'relative',
   }
 

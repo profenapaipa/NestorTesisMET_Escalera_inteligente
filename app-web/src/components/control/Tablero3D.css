@@ -21,7 +21,7 @@
   border-radius: calc(var(--radius) - 2px);
   background: transparent;
   color: var(--color-paper-dim);
-  font: 600 11px/1 var(--font-sans);
+  font: 600 12px/1 var(--font-sans);
   cursor: pointer;
 }
 
@@ -84,7 +84,7 @@
   bottom: 5px;
   left: 0;
   color: var(--color-paper);
-  font: 600 12px/1 var(--font-mono);
+  font: 600 var(--texto-casilla, 12px)/1 var(--font-mono);
   text-align: center;
   text-shadow: 0 1px 3px #000;
 }
@@ -274,3 +274,17 @@
 .tablero3d-sonido:hover, .tablero3d-sonido:focus-visible { opacity: 1; color: var(--color-paper, #e7edee); }
 .tablero3d-sonido:focus-visible { outline: 2px solid var(--color-blue, #4589ff); outline-offset: 2px; }
 .tablero3d-sonido.is-off { color: var(--color-paper-faint, #7c878a); }
+
+@media (max-width: 768px) {
+  .tablero-mode-controls { max-width: 100%; gap: var(--space-1); }
+  .tablero-mode-button, .leyenda-led__boton { min-height: 44px; min-width: 44px; font-size: 12px; }
+  .tablero3d-sonido { width: 44px; height: 44px; }
+  .leyenda-led__barra, .leyenda-led__grupo h3, .leyenda-led__fila, .leyenda-led__fila small,
+  .leyenda-led__rgb { font-size: 12px; }
+  .leyenda-led__lista { grid-template-columns: repeat(auto-fit, minmax(min(100%, 208px), 1fr)); }
+}
+@container (max-width: 700px) {
+  /* El sonido y el selector quedan fuera del dibujo y de las casillas de los extremos. */
+  .tablero3d-marco .tablero3d-sonido { position: static; width: 44px; height: 44px; margin-top: var(--space-2); }
+  .tablero3d-marco .selector-casilla { display: inline-block; width: min(calc(100% - 56px), 18rem); margin-left: var(--space-2); vertical-align: top; }
+}
