@@ -37,7 +37,7 @@ function Cube({
 }: {
   id: number
   isSelected: boolean
-  onSelect: (id: number) => void
+  onSelect?: (id: number) => void
   // Casilla vacía a la que el cubo actualmente levantado SÍ puede bajar
   // (resaltado en vivo, mismo criterio que ya usan las pestañas de
   // Simulación — ver laEscaleraRules.legalMovesFor).
@@ -74,21 +74,19 @@ function Cube({
 
   return (
     <div
-      className={!isEmpty && action ? `cube-${action}` : undefined}
+      className={`tablero-cubo${!isEmpty && action ? ` cube-${action}` : ''}`}
       data-cubo={isEmpty ? undefined : id}
-      onClick={() => { if (!isEmpty) onSelect(id) }}
+      onClick={!isEmpty && onSelect ? () => onSelect(id) : undefined}
       title={!isEmpty && action ? `Cubo #${id} — ${action.toUpperCase()}` : undefined}
       style={{
-        width: '72px',
-        height: '80px',
         borderRadius: '10px',
         background: bgColor,
-        cursor: isEmpty ? 'default' : 'pointer',
+        cursor: !isEmpty && onSelect ? 'pointer' : 'default',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '8px 4px 6px',
+        padding: 'min(10cqi, 8px) 2px',
         boxShadow: selRing,
         transition: 'background 0.4s ease, box-shadow 0.2s ease',
         position: 'relative',
@@ -98,7 +96,7 @@ function Cube({
     >
       {/* ── Number ── */}
       <span style={{
-        fontSize: '20px',
+        fontSize: 'inherit',
         fontWeight: 700,
         color: textColor,
         lineHeight: 1,
@@ -118,7 +116,7 @@ function Cube({
         }}>
           {/* Vibration mini-bars */}
           <div
-            className={`vib-${action}`}
+            className={`vib-${action} cubo-fase__vibracion`}
             style={{
               display: 'flex',
               gap: '2px',
@@ -143,16 +141,15 @@ function Cube({
           </div>
 
           {/* Action label row: icon + sound */}
-          <div style={{
+          <div className="cubo-fase__pie" style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             width: '100%',
             padding: '0 2px',
           }}>
-            <span style={{ fontSize: '11px' }}>{meta.icon}</span>
-            <span style={{
-              fontSize: '9px',
+            <span className="cubo-fase__icono">{meta.icon}</span>
+            <span className="cubo-fase__sonido" style={{
               fontWeight: 600,
               color: meta.textColor === '#fff'
                 ? 'rgba(255,255,255,0.85)'
@@ -165,7 +162,7 @@ function Cube({
         </div>
       ) : (
         /* Empty placeholder to keep height consistent */
-        <div style={{ height: '34px' }} />
+        null
       )}
     </div>
   )

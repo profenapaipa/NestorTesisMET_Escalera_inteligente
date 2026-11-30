@@ -164,7 +164,7 @@ function ControlSimulado({ pares, operatorId }: { pares: number; operatorId: str
     <>
       <Panel>
         <SectionTitle right={
-          <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '8px 14px', alignItems: 'center', flexWrap: 'wrap' }}>
             {[{ l: 'Equipo A', c: TEAM_HEX.A }, { l: 'Equipo B', c: TEAM_HEX.B }, { l: 'Vacío', c: '#808080' }].map(x => (
               <span key={x.l} style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: 'var(--color-paper-dim)' }}>
                 <span style={{ width: '8px', height: '8px', background: x.c }} />{x.l}

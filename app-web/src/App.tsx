@@ -43,7 +43,6 @@ import InformeNivel from './components/informe/InformeNivel'
 import { BotonInformeNivel } from './components/informe/botones'
 import { Electrode, StepMark, PageFrame, PersonField, ParesPicker, Collapsible, Badge, LogPanel, SectionTitle } from './ui/brand'
 import { panel, sectionLabel, sessionBtn, countdownSemaforo } from './ui/styles'
-import { useAjusteAncho, anchoFila } from './ui/useAjusteAncho'
 
 const INSTANCIA_CONTROL = Math.random().toString(36).slice(2, 8)
 const SND_H = [0.55, 0.75, 0.95, 0.60, 1.00, 0.80, 0.70, 0.90]
@@ -742,8 +741,6 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
       bateria: bateriaDe(cube.id),
     }
   })
-  // En pantallas angostas el tablero se reduce para caber completo.
-  const ajusteTablero = useAjusteAncho(anchoFila(celdasTablero.length))
   const cubosBateriaBaja = esclavos.flatMap(id => {
     const mv = telemetria[id]?.mv
     const pct = mv === undefined ? null : porcentajeBateria(mv)
@@ -1662,7 +1659,7 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
               {sessionStatusLabel}
               {intentoCount > 0 ? ` · intento ${intentoCount}` : ''}
             </div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: '40px', fontWeight: 600, lineHeight: 1.15 }}>
+            <div className="tiempo-intento" style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: '40px', fontWeight: 600, lineHeight: 1.15 }}>
               {sessionElapsedLabel}
             </div>
           </div>
@@ -1729,8 +1726,8 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
           )}
 
           {sessionState === 'inactivo' && (
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px' }}>
-              <div style={{ ...sectionLabel, marginBottom: '2px' }}>Verificación previa</div>
+            <details className="verificacion-previa" open={forzarInicio || window.matchMedia('(min-width: 901px)').matches}>
+              <summary>Verificación previa · {verificacion.filter(v => v.ok).length}/{verificacion.length}</summary>
               {verificacion.map(v => (
                 <div key={v.item} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
                   <span style={{ color: v.ok ? 'var(--color-online)' : v.critico ? 'var(--color-offline)' : 'var(--color-paper-dim)' }}>
@@ -1742,7 +1739,7 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
               <div style={{ color: 'var(--color-paper-faint)', marginTop: '2px' }}>
                 Al iniciar, la ronda de identificación por IP confirma qué cubo está en cada casilla.
               </div>
-            </div>
+            </details>
           )}
 
           {countdownTick !== null && (
@@ -1862,9 +1859,8 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
           {/* Bajo cada cubo: punto = WiFi del cubo (verde/rojo); barra =
               lo que lee la base en esa casilla (azul = detecta un cubo). */}
           {vistaTablero === '2d' ? (
-            <div ref={ajusteTablero.ref} style={{ overflowX: 'auto' }} data-testid="control-board-2d">
+            <div data-testid="control-board-2d">
               <TableroFisico
-                zoom={ajusteTablero.escala}
                 celdas={celdasTablero}
                 primeraCasilla={offVentana}
                 levantados={levantadosVentana}
@@ -1946,14 +1942,14 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
                   ? 'Vuelve los cubos a esta posición para seguir — el cronómetro está detenido'
                   : 'Ubica los cubos así antes de iniciar (los que están mal se ven en blanco)'}
               </div>
-              <div style={{ display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'nowrap', overflowX: 'auto' }}>
+              <div className="control-objetivo">
                 {objetivoOrden.slice(5 - pares, 5 + pares + 1).map((id, k) => {
                   const casilla = k + (5 - pares)
                   const bien = (cubes[casilla]?.id ?? 0) === id
                   return (
-                    <div key={casilla} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px', flexShrink: 0 }}>
+                    <div key={casilla} className="control-objetivo__casilla">
                       <div style={{
-                        width: '34px', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        width: '100%', aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontWeight: 700, fontSize: '13px', borderRadius: '4px', color: '#fff',
                         background: id === 0 ? 'transparent' : (id <= 5 ? teamAColor : teamBColor),
                         border: id === 0 ? '1px dashed var(--color-line-strong)' : 'none',
@@ -2016,7 +2012,7 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
              Señal PPA. Es un separador de sección, no otro panel más: sin
              caja ni relleno, solo un filo inferior. ── */}
         <Collapsible title="Histórico — bitácoras de eventos y decisiones" open={histOpen} onToggle={() => setHistOpen(o => !o)}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '12px' }}>
+          <div className="historial-control">
             <LogPanel
               title="Bitácora de eventos de los cubos"
               rows={cuboEvents.map(ev => ({ ts: ev.timestamp, tag: ev.tipo, text: ev.detalle }))}

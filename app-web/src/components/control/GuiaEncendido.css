@@ -1,0 +1,130 @@
+.guia-encendido {
+  --objetivo-guia: 44px;
+  --margen-guia: var(--space-4);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(54rem, calc(100% - 2 * var(--margen-guia)));
+  max-height: calc(100dvh - 2 * var(--margen-guia));
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+}
+.guia-encendido::backdrop { background: rgb(0 0 0 / 70%); }
+.guia-encendido__interior { display: flex; flex-direction: column; max-height: inherit; }
+.guia-encendido__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--margen-guia);
+  border-bottom: 1px solid var(--color-line);
+}
+.guia-encendido__cabecera h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: clamp(1rem, 2.5vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.guia-encendido__cabecera h2 svg { flex: none; color: var(--color-blue); }
+.guia-encendido__cabecera button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--objetivo-guia);
+  height: var(--objetivo-guia);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.guia-encendido__cuerpo {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--margen-guia);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.guia-encendido h3 { margin: 0 0 var(--space-2); font-size: 1rem; font-weight: 600; }
+.guia-encendido__esquema {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+.guia-encendido__nodos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: var(--space-2);
+}
+.guia-encendido__nodos span {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  font-size: .875rem;
+  font-weight: 600;
+}
+.guia-encendido__nodos span + span::before {
+  content: '';
+  position: absolute;
+  right: calc(50% + var(--space-4));
+  top: var(--space-3);
+  width: calc(100% - 2 * var(--space-4));
+  border-top: 1px dashed var(--color-line-strong);
+}
+.guia-encendido__nodos svg { color: var(--color-blue); width: var(--space-6); height: var(--space-6); }
+.guia-encendido figcaption,
+.guia-encendido__instrucciones { color: var(--color-paper-dim); font-size: .875rem; line-height: 1.5; }
+.guia-encendido__pasos > ol { list-style: none; margin: 0; padding: 0; }
+.guia-encendido__detalle { border-bottom: 1px solid var(--color-line); }
+.guia-encendido__detalle summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--objetivo-guia);
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius);
+  font-size: .9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+.guia-encendido__detalle summary::-webkit-details-marker { display: none; }
+.guia-encendido__icono { color: var(--color-blue); }
+.guia-encendido__numero { font-family: var(--font-mono); font-size: .875rem; }
+.guia-encendido__flecha { color: var(--color-paper-dim); }
+.guia-encendido__detalle[open] .guia-encendido__flecha { transform: rotate(180deg); }
+.guia-encendido__detalle[open] > summary { background: var(--color-bg); }
+.guia-encendido :is(button, summary):hover,
+.guia-encendido :is(button, summary):active { background: var(--color-line); }
+.guia-encendido :is(button, summary):focus-visible { outline: 2px solid var(--color-blue); outline-offset: -2px; }
+.guia-encendido__instrucciones { padding: var(--space-2) var(--space-2) var(--space-3); }
+.guia-encendido__instrucciones :is(ul, ol) { margin: 0; padding-inline-start: var(--space-6); }
+.guia-encendido__instrucciones ul { list-style: disc; }
+.guia-encendido__instrucciones ol { list-style: decimal; }
+.guia-encendido__instrucciones li + li { margin-top: var(--space-1); }
+.guia-encendido__instrucciones p { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--space-2); }
+.guia-encendido__instrucciones p svg { flex: none; align-self: flex-start; margin-top: var(--space-1); }
+.guia-encendido__instrucciones strong { color: var(--color-paper); }
+.guia-encendido__manual { margin-top: var(--space-3); font-size: .75rem; color: var(--color-paper-dim); }
+.guia-encendido__manual span { font-family: var(--font-mono); }
+@media (min-width: 48rem) {
+  .guia-encendido { --margen-guia: var(--space-6); }
+  .guia-encendido__cuerpo {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    grid-template-areas: 'esquema pasos' 'consultas pasos';
+    align-items: start;
+  }
+  .guia-encendido__esquema { grid-area: esquema; }
+  .guia-encendido__consultas { grid-area: consultas; }
+  .guia-encendido__pasos { grid-area: pasos; }
+}

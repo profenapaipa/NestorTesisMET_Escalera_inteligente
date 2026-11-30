@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useAjusteAncho, anchoFila } from '../ui/useAjusteAncho'
+import { FilaTablero } from './control/FilaTablero'
 import { PPA_HEX, PPA_TEXT, PPA_LABEL } from '../core/ppa/ppaColors'
 import { toCsvGeneric, downloadFile, nowIso } from '../core/bitacora/csv'
 import type { ControlSnapshot } from '../App'
@@ -39,8 +39,6 @@ type Nota = {
 function ObservadorTab({ snapshot, operatorId }: { snapshot: ControlSnapshot | null; operatorId: string }) {
   const sesion = useSesion()
   const [observerId, setObserverId] = useState('')
-  // El tablero de 11 casillas se reduce para caber completo en pantallas angostas.
-  const ajusteTablero = useAjusteAncho(anchoFila(snapshot?.board.length ?? 11))
   const [draft, setDraft] = useState('')
   const [notas, setNotas] = useState<Nota[]>([])
   const [logOpen, setLogOpen] = useState(true)
@@ -96,7 +94,7 @@ function ObservadorTab({ snapshot, operatorId }: { snapshot: ControlSnapshot | n
           <div style={sectionLabel}>
             {snapshot ? snapshot.status : 'sin datos de Control'}{snapshot?.intento ? ` · intento ${snapshot.intento}` : ''}
           </div>
-          <div style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: '40px', fontWeight: 600, lineHeight: 1.15 }}>
+          <div className="tiempo-intento" style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: '40px', fontWeight: 600, lineHeight: 1.15 }}>
             {snapshot?.elapsed ?? '0:00'}
           </div>
         </div>
@@ -129,29 +127,29 @@ function ObservadorTab({ snapshot, operatorId }: { snapshot: ControlSnapshot | n
         {/* La misma línea de regla rota que ve el operador en Control, arriba de los cubos. */}
         {snapshot && <AvisoRegla fallo={snapshot.fallo ?? null} reservar={snapshot.status === 'en curso'} />}
         {snapshot ? (
-          <div ref={ajusteTablero.ref}>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'nowrap', justifyContent: 'center', zoom: ajusteTablero.escala }}>
+          <FilaTablero className="tablero-observador" casillas={snapshot.board.length} anchoCubo={72}>
             {snapshot.board.map((id, i) => {
               const action = id ? snapshot.cubeActions[id] : undefined
               const on = id !== 0 && snapshot.esclavos.includes(id)
               return (
-                <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                  <div style={{
-                    width: '72px', height: '80px', borderRadius: '10px', boxSizing: 'border-box', padding: '8px 4px 6px',
+                <div key={i} className="tablero-celda">
+                  <div className="tablero-cubo" style={{
+                    borderRadius: '10px', boxSizing: 'border-box', padding: 'min(10cqi, 8px) 1px',
                     background: id === 0 ? '#808080' : action ? PPA_HEX[action] : TEAM_HEX[id <= 5 ? 'A' : 'B'],
                     opacity: id === 0 ? 0.75 : 1, boxShadow: '0 2px 8px rgba(0,0,0,0.45)',
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
                     color: action ? '#10141a' : '#fff',
                   }}>
-                    <span style={{ fontSize: '20px', fontWeight: 700, lineHeight: 1 }}>{id || ''}</span>
-                    {action && <span style={{ fontSize: '10px', fontWeight: 700 }}>{PPA_LABEL[action]}</span>}
+                    <span style={{ fontWeight: 700, lineHeight: 1 }}>{id || ''}</span>
+                    {action && <span className="tablero-fase-observador" aria-label={PPA_LABEL[action]}>
+                      <span>{PPA_LABEL[action]}</span><b aria-hidden="true">{{ pausar: 'Ⅱ', pensar: '?', actuar: '→' }[action]}</b>
+                    </span>}
                   </div>
                   {id === 0 ? <div style={{ width: '16px', height: '16px' }} /> : <PuntoConexion id={id} conectado={on} />}
                 </div>
               )
             })}
-          </div>
-          </div>
+          </FilaTablero>
         ) : (
           <div style={{ fontSize: '13px', color: 'var(--color-paper-faint)' }}>Aún no hay datos: se llenan en cuanto Control Mago de Oz carga.</div>
         )}
@@ -207,7 +205,7 @@ function ObservadorTab({ snapshot, operatorId }: { snapshot: ControlSnapshot | n
           previos={recorridosPrevios}
           actual={snapshot?.recorrido ?? SIN_RECORRIDO}
           height={400}
-          terminado={!!snapshot && snapshot.status.startsWith('victoria')} />
+          terminado={!!snapshot && (snapshot.status.startsWith('victoria') || snapshot.status.startsWith('bloqueado'))} />
       </Panel>
 
       <Collapsible title="Histórico — bitácora de observación" open={logOpen} onToggle={() => setLogOpen(o => !o)}>

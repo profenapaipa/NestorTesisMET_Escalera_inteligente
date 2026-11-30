@@ -269,7 +269,7 @@ export function ParesPicker({ value, onChange, label = 'Pares' }: { value: numbe
       <div style={sectionLabel}>{label}</div>
       <div style={{ display: 'flex', gap: '4px', marginTop: '6px' }}>
         {[1, 2, 3, 4, 5].map(n => (
-          <button key={n} onClick={() => onChange(n)} style={{
+          <button key={n} aria-pressed={value === n} onClick={() => onChange(n)} style={{
             width: '26px', height: '26px', cursor: 'pointer', borderRadius: 'var(--radius)',
             background: value === n ? 'var(--color-blue)' : 'var(--color-bg)',
             color: value === n ? '#fff' : 'var(--color-paper-dim)',
@@ -292,7 +292,7 @@ export function Collapsible({ title, open, onToggle, children }: {
 }) {
   return (
     <>
-      <button onClick={onToggle} style={{
+      <button onClick={onToggle} aria-expanded={open} style={{
         background: 'transparent', border: 'none', borderBottom: '1px solid var(--color-line)',
         cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
         flexShrink: 0, textAlign: 'left', width: '100%', padding: '6px 2px',

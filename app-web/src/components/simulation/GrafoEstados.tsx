@@ -126,7 +126,7 @@ function esFondoClaro(color: string): boolean {
 // Hoja de estilos del grafo. `k` escala nodos y aristas (1 = tamaño al ver todo
 // el grafo) y `fs` es el tamaño de letra en unidades del grafo, calculado para
 // que se vea siempre de ~12 px en pantalla sea cual sea el zoom.
-function buildStyle(c: Palette, t: Tema, k: number, fs: number): cytoscape.StylesheetStyle[] {
+function buildStyle(c: Palette, t: Tema, k: number, fs: number, atenuarPrevios = false): cytoscape.StylesheetStyle[] {
   return [
     { selector: 'node', style: { width: 3 * k, height: 3 * k, 'background-color': t.nodo, label: 'data(label)', color: c.paper, 'font-size': fs, 'font-weight': 700, 'text-valign': 'top', 'text-margin-y': -5 * k, 'text-background-color': c.bg, 'text-background-opacity': 0.85, 'text-background-padding': `${Math.max(1, fs * 0.15)}px`, 'z-index': 2 } },
     { selector: 'edge', style: { width: 1 * k, 'line-color': t.arista, 'curve-style': 'straight', opacity: 0.9, 'z-index': 1 } },
@@ -149,20 +149,32 @@ function buildStyle(c: Palette, t: Tema, k: number, fs: number): cytoscape.Style
     { selector: 'edge[int > 0]', style: { 'line-style': 'solid', 'line-color': `mapData(int, 0, 1, ${t.rampaArista[0]}, ${t.rampaArista[1]})`, width: `mapData(int, 0, 1, ${1.8 * k}, ${7 * k})` as unknown as number, 'z-index': 3 } },
     { selector: 'node[int > 0]', style: { 'background-color': `mapData(int, 0, 1, ${t.rampaNodo[0]}, ${t.rampaNodo[1]})`, width: `mapData(int, 0, 1, ${5 * k}, ${11 * k})` as unknown as number, height: `mapData(int, 0, 1, ${5 * k}, ${11 * k})` as unknown as number, 'z-index': 4 } },
     { selector: 'node.bloqueo[int > 0]', style: { 'background-color': t.bloqueo ?? c.offline } },
+    // Intentos anteriores de la sesión (pedido del autor, 2026-11-30): mientras
+    // se juega quedan como una huella tenue y delgada, para que el intento en
+    // curso sea lo único nítido. El grosor sigue indicando cuántas veces se
+    // pasó por ahí, pero en un rango corto para no saturar el mapa. En los
+    // informes no se atenúa nada: ahí todos los recorridos pesan lo mismo.
+    ...(atenuarPrevios ? [
+      { selector: 'edge[int > 0]', style: { opacity: 0.5, 'line-color': t.rampaArista[1], width: `mapData(int, 0, 1, ${1.2 * k}, ${3.4 * k})` as unknown as number } },
+      { selector: 'node[int > 0]', style: { opacity: 0.55, 'background-color': t.rampaNodo[1], width: `mapData(int, 0, 1, ${4 * k}, ${6.5 * k})` as unknown as number, height: `mapData(int, 0, 1, ${4 * k}, ${6.5 * k})` as unknown as number } },
+    ] : []),
     // La ruta solo cambia el COLOR, nunca el grosor: si fijara un ancho
     // plano, un camino recorrido dos veces se vería igual que uno recorrido
     // una sola vez y se perdería justamente lo que mide la buclicidad. El
     // ancho lo sigue dando la intensidad (mapData sobre `int`), y las dos
     // reglas de abajo son el respaldo para una arista o un nodo de la ruta
     // que, por lo que sea, no quedó contado.
-    { selector: 'edge.ruta', style: { 'line-style': 'solid', 'line-color': t.ruta ?? c.caution, 'z-index': 8 } },
+    { selector: 'edge.ruta', style: { 'line-style': 'solid', 'line-color': t.ruta ?? c.caution, 'z-index': 8, opacity: 1 } },
+    ...(atenuarPrevios ? [{ selector: 'edge.ruta[int > 0]', style: { width: `mapData(int, 0, 1, ${2.2 * k}, ${7 * k})` as unknown as number } }] : []),
     { selector: 'edge.ruta[int = 0]', style: { width: 4.5 * k } },
-    { selector: 'node.ruta', style: { 'background-color': t.ruta ?? c.caution, 'z-index': 9 } },
+    { selector: 'node.ruta', style: { 'background-color': t.ruta ?? c.caution, 'z-index': 9, opacity: 1 } },
+    ...(atenuarPrevios ? [{ selector: 'node.ruta[int > 0]', style: { width: `mapData(int, 0, 1, ${5 * k}, ${11 * k})` as unknown as number, height: `mapData(int, 0, 1, ${5 * k}, ${11 * k})` as unknown as number } }] : []),
     { selector: 'node.ruta[int = 0]', style: { width: 8 * k, height: 8 * k } },
     // Inicio y Fin conservan su color aunque el recorrido o la intensidad pasen
     // por ellos: la leyenda los identifica por color.
-    { selector: 'node.inicio', style: { 'background-color': t.inicio ?? c.online, width: 12 * k, height: 12 * k } },
-    { selector: 'node.fin', style: { 'background-color': t.fin ?? c.blue, width: 12 * k, height: 12 * k } },
+    { selector: 'node.inicio', style: { 'background-color': t.inicio ?? c.online, width: 12 * k, height: 12 * k, opacity: 1 } },
+    { selector: 'node.fin', style: { 'background-color': t.fin ?? c.blue, width: 12 * k, height: 12 * k, opacity: 1 } },
+    { selector: 'node.bloqueo', style: { opacity: 1 } },
     { selector: 'node.actual', style: { ...(t.inicio ? {} : { 'background-color': t.actualRelleno }), width: 16 * k, height: 16 * k, 'border-width': 3.5 * k, 'border-color': t.ruta ?? c.caution, 'z-index': 12 } },
   ] as cytoscape.StylesheetStyle[]
 }
@@ -360,7 +372,7 @@ function GrafoEstados({ pares, previos: previosVivos, actual: actualVivo, height
         // jugada. Un redibujo completo cuesta ~90 ms, así que conviene hacer
         // uno solo y ninguno de más.
         motionBlur: false, textureOnViewport: false,
-        style: buildStyle(palette, tema, unit, 12),
+        style: buildStyle(palette, tema, unit, 12, modo === 'juego'),
       })
       cyRef.current = cy
       onCyRef.current?.(cy)
@@ -392,7 +404,7 @@ function GrafoEstados({ pares, previos: previosVivos, actual: actualVivo, height
         const fs = 12 / z
         if (Math.abs(k - lastK) / lastK < 0.04 && Math.abs(fs - lastFs) / Math.max(lastFs, 1e-6) < 0.04) return
         lastK = k; lastFs = fs; kRef.current = k
-        cy.style(buildStyle(palette, tema, k * unit, fs))
+        cy.style(buildStyle(palette, tema, k * unit, fs, modo === 'juego'))
       }
       // Reescalar reemplaza la hoja de estilos y recalcula todos los elementos
       // (hasta ~400 ms en el grafo de 5 pares). Antes se hacía en cada cuadro
@@ -449,7 +461,7 @@ function GrafoEstados({ pares, previos: previosVivos, actual: actualVivo, height
       cyRef.current = null
       onCyRef.current?.(null)
     }
-  }, [graph, pares, visible])
+  }, [graph, pares, visible, modo])
 
   // Seguimiento automático: mientras el intento avanza, la vista se acerca y
   // se centra en donde está la persona; al terminar vuelve al grafo completo.
@@ -625,7 +637,11 @@ function GrafoEstados({ pares, previos: previosVivos, actual: actualVivo, height
   // Un intento nuevo devuelve el seguimiento aunque antes se haya movido la vista a mano.
   const largoRef = useRef(0)
   useEffect(() => {
-    if (actual.length < largoRef.current || actual.length <= 1) setManual(false)
+    // Seguimiento automático (pedido del autor, 2026-11-30): mientras se juega, la
+    // vista vuelve a centrarse en la posición actual en cuanto hay una jugada nueva,
+    // aunque antes se haya mirado el grafo a mano o pulsado «Ver todo». La vista
+    // completa queda solo al terminar el intento (victoria o bloqueo) o a pedido.
+    if (actual.length !== largoRef.current || actual.length <= 1) setManual(false)
     largoRef.current = actual.length
   }, [actual])
 
@@ -641,7 +657,24 @@ function GrafoEstados({ pares, previos: previosVivos, actual: actualVivo, height
     // Foto del grafo sin la trayectoria del intento (la dibuja la capa) ni rótulos (la capa los
     // dibuja a tamaño fijo en pantalla). Se toma con el zoom del seguimiento para que se vea nítida.
     const ids = new Set([graph.inicioId, graph.finId, ...actual])
+    // La huella de los intentos anteriores tiene que quedar en la foto. Antes no
+    // quedaba: mientras se seguía al jugador, Cytoscape no se actualizaba y la
+    // foto del intento nuevo salía sin el recorrido del anterior (2026-11-30).
+    const cuentaPrev = { nodos: new Array<number>(graph.nodes.length + 1).fill(0), aristas: new Array<number>(graph.edges.length).fill(0) }
+    for (const ruta of previos) ruta.forEach((id, i) => {
+      cuentaPrev.nodos[id]++
+      if (i > 0) { const e = graph.edgeIndexOf(ruta[i - 1], id); if (e >= 0) cuentaPrev.aristas[e]++ }
+    })
+    const maxNp = Math.max(2, ...cuentaPrev.nodos), maxEp = Math.max(2, ...cuentaPrev.aristas)
     cy.batch(() => {
+      for (let id = 1; id <= graph.nodes.length; id++) {
+        const c = cuentaPrev.nodos[id]
+        cy.getElementById(`n${id}`).data('int', c > 0 ? Math.min(1, c / maxNp) : 0)
+      }
+      for (let i = 0; i < graph.edges.length; i++) {
+        const c = cuentaPrev.aristas[i]
+        cy.getElementById(`e${i}`).data('int', c > 0 ? Math.min(1, c / maxEp) : 0)
+      }
       for (const id of ids) {
         const n = cy.getElementById(`n${id}`)
         if (!n.empty()) { n.removeClass('ruta actual'); n.data('label', '') }
@@ -835,7 +868,9 @@ function GrafoEstados({ pares, previos: previosVivos, actual: actualVivo, height
         {chip(tema.fin ?? 'var(--color-blue)', 'Fin')}
         {chip(tema.ruta ?? 'var(--color-caution)', enInforme ? 'Último recorrido' : 'Intento en curso', 'line')}
         {verMinimas && chip(tema.minima, `Rutas mínimas (contorno; discontinua donde no se pasó): los ${graph.rutasMinimas.caminos} caminos más cortos (${graph.nodes[graph.finId - 1].distInicio} movimientos)`, 'dashed')}
-        {chip(tema.chipRampa, tema.textoRampa, 'line')}
+        {enInforme
+            ? chip(tema.chipRampa, tema.textoRampa, 'line')
+            : intentos > 0 && previos.length > 0 && chip(tema.chipRampa, `Intentos anteriores (${previos.length}), tenues; más grueso = más repetido`, 'line')}
         {chip(tema.bloqueo ?? 'var(--color-offline)', 'Camino sin retorno', 'diamond')}
         {chip(tema.sinSalida, 'Sin salida', tema.sinSalidaHueca ? 'hollow' : 'dot')}
         <span style={{ fontSize: '11px', color: 'var(--color-paper-faint)', marginLeft: 'auto' }}>

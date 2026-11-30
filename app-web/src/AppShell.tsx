@@ -84,7 +84,7 @@ function Shell() {
 
   return (
     <div style={{
-      height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column',
+      height: '100dvh', overflow: 'hidden', display: 'flex', flexDirection: 'column',
       background: 'var(--color-bg)', color: 'var(--color-paper)', fontFamily: 'var(--font-sans)',
     }}>
       {/* Pestañas con el mismo lenguaje del resto: etiqueta mono en
@@ -108,20 +108,21 @@ function Shell() {
               const active = EN_GRUPO.has(tab)
               return (
                 <button key="grupo" className="pestana" aria-label="1 · Control Mago de Oz" aria-current={active ? 'page' : undefined}
-                  onClick={e => { setTab(active ? tab : ultimaSub.current); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}
+                  onClick={() => setTab(active ? tab : ultimaSub.current)}
                   style={estiloPestana(active)}>
                   <StepMark color={active ? 'var(--color-blue)' : 'var(--color-line-strong)'} size={11} />
-                  <span>1 · Control Mago de Oz</span>
+                  <span className="pestana__grupo">1 · Control Mago de Oz</span><span className="pestana__movil" aria-hidden="true">Control</span>
                 </button>
               )
             }
             const t = TABS.find(x => x.id === id)!
             const active = t.id === tab
             return (
-              <button key={t.id} className="pestana" aria-label={t.label} aria-current={active ? 'page' : undefined} onClick={e => { setTab(t.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }} style={estiloPestana(active)}>
+              <button key={t.id} className="pestana" aria-label={t.label} aria-current={active ? 'page' : undefined} onClick={() => setTab(t.id)} style={estiloPestana(active)}>
                 <StepMark color={active ? 'var(--color-blue)' : 'var(--color-line-strong)'} size={11} />
                 <span className="pestana__larga">{t.label}</span>
                 <span className="pestana__corta" aria-hidden="true">{t.short}</span>
+                <span className="pestana__movil" aria-hidden="true">{t.short.replace(/^\d+ · /, '')}</span>
               </button>
             )
           })}
@@ -156,7 +157,7 @@ function Shell() {
       <div className="cuerpo-shell" style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       {EN_GRUPO.has(tab) && (
         <nav aria-label="Vistas de Control Mago de Oz" className={`riel-control${rielAbierto ? ' riel-control--abierto' : ''}`} style={{
-          flexShrink: 0, width: rielAbierto ? '196px' : '60px', transition: 'width .18s ease',
+          flexShrink: 0, width: rielAbierto ? '196px' : '76px', transition: 'width .18s ease',
           display: 'flex', flexDirection: 'column', gap: '4px', padding: '10px 8px',
           background: 'var(--color-panel)', borderRight: '1px solid var(--color-line)', overflowY: 'auto', boxSizing: 'border-box',
         }}>
@@ -168,7 +169,7 @@ function Shell() {
                 title={rielAbierto ? undefined : `${g.nombre}: ${g.detalle}`} onClick={() => setTab(g.id)}
                 className="riel-control__boton"
                 style={{
-                  display: 'flex', alignItems: 'center', gap: '10px', minHeight: '48px', padding: '8px 10px',
+                  display: 'flex', flexDirection: rielAbierto ? 'row' : 'column', alignItems: 'center', gap: rielAbierto ? '10px' : '3px', minHeight: '48px', padding: rielAbierto ? '8px 10px' : '8px 2px',
                   borderRadius: 'var(--radius)', cursor: 'pointer', textAlign: 'left', width: '100%', boxSizing: 'border-box',
                   background: activo ? 'color-mix(in srgb, var(--color-blue) 16%, transparent)' : 'transparent',
                   border: '1px solid transparent', borderLeft: `3px solid ${activo ? 'var(--color-blue)' : 'transparent'}`,
@@ -216,11 +217,11 @@ function Shell() {
         <VistaJugador />
       </div>
       <div style={{ display: tab === 'tutorial' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-        <TutorialTab operatorId={operatorId} participante={participante} setParticipante={noop}
+        <TutorialTab operatorId={operatorId} participante={participante}
           onGoToFreeSim={() => { setSimPares(5); setTab('libre') }} />
       </div>
       <div style={{ display: tab === 'libre' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-        <SimulacionLibreTab operatorId={operatorId} participante={participante} setParticipante={noop}
+        <SimulacionLibreTab operatorId={operatorId} participante={participante}
           pares={simPares} setPares={setSimPares} />
       </div>
       <div style={{ display: tab === 'observador' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>

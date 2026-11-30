@@ -278,11 +278,11 @@ function PracticaLibre({ pares, operatorId, participante }: { pares: number; ope
         <div>
           <div style={sectionLabel}>{statusLabel}{intento > 0 ? ` · intento ${intento}` : ''}</div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '14px' }}>
-            <span style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: '34px', fontWeight: 600, lineHeight: 1.15 }}>{elapsed}</span>
+            <span className="tiempo-intento" style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: '34px', fontWeight: 600, lineHeight: 1.15 }}>{elapsed}</span>
             <span style={{ fontSize: '12px', color: 'var(--color-paper-dim)' }}>{moves} movimientos · {errors} errores</span>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div className="acciones-intento">
           <button onClick={iniciarIntento} disabled={session === 'cuenta' || session === 'jugando'}
             style={sessionBtn(!(session === 'cuenta' || session === 'jugando'), 'var(--color-blue)')}>Iniciar intento</button>
           <button

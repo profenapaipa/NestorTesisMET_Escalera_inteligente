@@ -211,7 +211,7 @@ function Demo({ scenes, compacto = false }: { scenes: Scene[]; compacto?: boolea
       </div>
 
       {compacto ? null : (
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
         <button onClick={() => setRunning(r => !r)} aria-label={running ? 'Pausar la animación' : 'Reproducir la animación'} style={{
           background: 'transparent', border: '1px solid var(--color-line-strong)', color: 'var(--color-paper-dim)', borderRadius: 'var(--radius)',
           padding: '2px 8px', fontSize: '11px', cursor: 'pointer',
@@ -281,7 +281,7 @@ export default function RulesAnimation() {
         Hay una sola casilla vacía (gris) y cada jugada consiste en llevar una ficha a esa casilla.
         Debajo están las tres reglas del juego; cada ejemplo se anima y te dice si la jugada es <b style={{ color: 'var(--color-online)' }}>✓ válida</b> o <b style={{ color: 'var(--color-offline)' }}>✕ no válida</b> y por qué.
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '10px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '10px' }}>
         <RuleBlock n={1} rule={1} title="Mover a la casilla vacía">
           Al tocar una ficha, esta se desplaza a la casilla vacía —solo a ella— si las otras dos reglas lo permiten.
           Puede <b>deslizarse</b> si la casilla vacía está pegada a ella (1 casilla) o <b>saltar</b> si está a 2 casillas. Sirve en los dos sentidos: ninguna ficha tiene una dirección fija.

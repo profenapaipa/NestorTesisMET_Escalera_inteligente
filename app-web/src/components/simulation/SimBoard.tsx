@@ -4,6 +4,7 @@ import { PPA_HEX, INVALIDO_HEX, BLANCO_HEX, EFECTOS, type PPAPhase } from '../..
 import { TEAM_HEX } from '../../ui/styles'
 import Tablero3D, { type AcabadoTablero3D } from '../control/Tablero3D'
 import type { CeldaTablero, CubeVisual } from '../control/TableroFisico'
+import { FilaTablero, SelectorCasilla } from '../control/FilaTablero'
 
 // Tablero de la simulación, compartido por el tutorial, la práctica libre
 // y el control simulado. Dos formas de mover, para que sirva igual a un
@@ -95,22 +96,6 @@ function SimBoard({
   // quedaba diminuto en un panel pensado para 11. Con 5 pares vuelven al
   // tamaño de los cubos de Control (72x80) para caber en una sola fila.
   const baseScale = board.length <= 3 ? 1.45 : board.length <= 5 ? 1.3 : board.length <= 7 ? 1.12 : 1
-  // Además se ajusta al ancho real de su columna: en la mesa de trabajo el
-  // tablero comparte pantalla con el grafo y no siempre hay sitio para 11
-  // casillas de tamaño completo.
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const [availW, setAvailW] = useState(0)
-  useEffect(() => {
-    const el = wrapRef.current
-    if (!el) return
-    const ro = new ResizeObserver(() => setAvailW(el.clientWidth))
-    ro.observe(el)
-    setAvailW(el.clientWidth)
-    return () => ro.disconnect()
-  }, [])
-  const natural = board.length * 72 + (board.length - 1) * 6 // ancho a escala 1
-  const fitScale = availW > 0 ? (availW - 8) / natural : baseScale
-  const scale = Math.max(0.3, Math.min(baseScale, fitScale))
 
   const legalTargets = selected !== null && board[selected] ? legalMovesFor(board, selected, prev) : []
 
@@ -149,7 +134,7 @@ function SimBoard({
       if (outcome === 'move') onMove(from, to)
       if (outcome === 'invalid') onInvalid(from, to)
       setDrag(null)
-    }, SNAP_MS)
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SNAP_MS)
   }
 
   function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>, index: number) {
@@ -214,12 +199,12 @@ function SimBoard({
             : isHintFrom || isHintTo ? '0 0 0 3px var(--color-caution)'
               : '0 2px 8px rgba(0,0,0,0.45)'
     return {
-      width: `${Math.round(72 * scale)}px`, height: `${Math.round(80 * scale)}px`, borderRadius: '10px', flexShrink: 0,
+      borderRadius: '10px',
       background: empty ? EMPTY_HEX : action ? PPA_HEX[action] : TEAM_HEX[cell!.team],
       opacity: empty && !isLegal && !isHintTo && errorCell !== i ? 0.75 : 1,
       boxShadow: ring,
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
-      padding: '8px 4px 6px', boxSizing: 'border-box',
+      padding: '4px 1px', boxSizing: 'border-box',
       cursor: disabled ? 'default' : cell ? 'grab' : selected !== null ? 'pointer' : 'default',
       userSelect: 'none', touchAction: 'none', position: 'relative',
       // Texto oscuro sobre el color PPA encendido (igual que Cube.tsx): los
@@ -233,16 +218,16 @@ function SimBoard({
     if (!cell || (drag?.fromIndex === i && !asFloating)) {
       const isLegal = showLegalTargets && legalTargets.includes(i)
       return (
-        <span style={{ margin: 'auto', fontSize: '11px', fontWeight: 700, color: '#fff', fontFamily: 'var(--font-mono)' }}>
+        <span className="indicacion-casilla" style={{ margin: 'auto', color: '#fff' }}>
           {isLegal ? 'AQUÍ' : hint?.to === i ? 'PISTA' : ''}
         </span>
       )
     }
     return (
       <>
-        <span style={{ fontSize: `${Math.round(20 * scale)}px`, fontWeight: 700, lineHeight: 1, textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>{cell.id}</span>
+        <span style={{ fontSize: 'inherit', fontWeight: 700, lineHeight: 1, textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>{cell.id}</span>
         {showArrows && (
-          <span aria-hidden="true" style={{ fontSize: `${Math.round(18 * scale)}px`, lineHeight: 1, opacity: 0.8 }}>{cell.team === 'A' ? '→' : '←'}</span>
+          <span aria-hidden="true" style={{ fontSize: 'inherit', lineHeight: 1, opacity: 0.8 }}>{cell.team === 'A' ? '→' : '←'}</span>
         )}
       </>
     )
@@ -263,7 +248,7 @@ function SimBoard({
     : { id: 0, visual: { hex: EMPTY_HEX }, legal: (showLegalTargets && legalTargets.includes(i)) || hint?.to === i })
 
   return (
-    <div ref={wrapRef} style={{ position: 'relative' }}>
+    <div className="tablero-seleccion">
       {permitir3d && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 4px' }}>
           <div className="tablero-mode-controls" aria-label="Representación del tablero">
@@ -301,13 +286,13 @@ function SimBoard({
             buscando={busca !== null}
             acabado={acabado}
             equipoDe={id => (board.find(c => c?.id === id)?.team ?? 'A')}
-            onCasilla={tocarCasilla}
-            ajuste={availW > 0 ? Math.min(1, availW / 1020) : undefined} />
+            onCasilla={tocarCasilla} deshabilitado={disabled} />
         </div>
       ) : (<>
-      <div style={{ display: 'flex', gap: `${Math.round(6 * scale)}px`, flexWrap: 'nowrap', overflowX: 'auto', justifyContent: 'center', padding: '8px 4px', touchAction: 'none' }}>
+      <FilaTablero className="sim-fila" casillas={board.length} anchoCubo={72 * baseScale}>
         {board.map((_, i) => (
-          <div key={i} data-cell={i}
+          <div key={i} className="sim-celda">
+          <div className="tablero-cubo" data-cell={i}
             ref={el => { cellRefs.current[i] = el }}
             onPointerDown={e => handlePointerDown(e, i)}
             onPointerMove={handlePointerMove}
@@ -316,16 +301,20 @@ function SimBoard({
             style={tileStyle(i)}>
             {tileContent(i)}
           </div>
+          </div>
         ))}
-      </div>
+      </FilaTablero>
+      <SelectorCasilla ids={board.map(c => c?.id ?? 0)} primera={Math.max(0, Math.floor((11 - board.length) / 2))}
+        elegido={selected !== null ? board[selected]?.id : null} alElegir={tocarCasilla} permiteVacia disabled={disabled} />
       </>)}
 
       {drag && board[drag.fromIndex] && rects.current[drag.fromIndex] && (() => {
         const r = rects.current[drag.fromIndex]!
         return (
-          <div style={{
+          <div className="sim-cubo-flotante" style={{
             ...tileStyle(drag.fromIndex, true),
             position: 'fixed', left: r.left, top: r.top, zIndex: 50, pointerEvents: 'none',
+            width: r.width, height: r.height, fontSize: Math.max(12, Math.min(36, r.width * 0.28)),
             transform: `translate(${drag.dx}px, ${drag.dy}px) scale(1.08)`,
             transition: drag.snapping ? `transform ${SNAP_MS}ms ease` : 'none',
           }}>
