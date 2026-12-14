@@ -48,7 +48,7 @@ export default function MenuPerfil({ perfil, onInforme, onCerrar, onCambiar, onC
         onClick={() => setAbierto(o => !o)}
         aria-haspopup="menu"
         aria-expanded={abierto}
-        title={`${perfil.participante} — sesión iniciada a las ${new Date(perfil.inicio).toLocaleTimeString()}`}
+        title={`${perfil.participante} — sesión iniciada a las ${new Date(perfil.inicio).toLocaleTimeString('es-CO')}`}
         style={{
           width: '30px', height: '30px', borderRadius: '50%', cursor: 'pointer',
           background: abierto ? 'var(--color-blue)' : 'rgba(69,137,255,0.14)',
@@ -69,7 +69,7 @@ export default function MenuPerfil({ perfil, onInforme, onCerrar, onCambiar, onC
           <div style={{ padding: '12px', borderBottom: '1px solid var(--color-line)' }}>
             <div style={{ fontSize: '15px', fontWeight: 700 }}>{perfil.participante}</div>
             <div style={{ fontSize: '11px', color: 'var(--color-paper-faint)', marginTop: '2px' }}>
-              {perfil.rol === 'admin' ? 'Perfil de pruebas' : 'Participante'} · desde las {new Date(perfil.inicio).toLocaleTimeString()}
+              {perfil.rol === 'admin' ? 'Perfil de pruebas' : 'Participante'} · desde las {new Date(perfil.inicio).toLocaleTimeString('es-CO')}
             </div>
             {perfil.operador && (
               <div style={{ fontSize: '11px', color: 'var(--color-paper-faint)' }}>Opera: {perfil.operador}</div>

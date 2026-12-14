@@ -196,7 +196,7 @@ export default function InformesTab({ activo }: { activo: boolean }) {
             <div>Niveles: <b style={{ color: 'var(--color-paper)' }}>{resumen.niveles.map(n => n.pares).join(', ') || '—'}</b></div>
             {resumen.primera && (
               <div style={{ fontSize: '11px', color: 'var(--color-paper-faint)' }}>
-                Desde el {new Date(resumen.primera).toLocaleDateString()} hasta el {new Date(resumen.ultima!).toLocaleDateString()}
+                Desde el {new Date(resumen.primera).toLocaleDateString('es-CO')} hasta el {new Date(resumen.ultima!).toLocaleDateString('es-CO')}
               </div>
             )}
           </div>
@@ -239,7 +239,7 @@ export default function InformesTab({ activo }: { activo: boolean }) {
             {partes.map(p => (
               <div key={p.archivo} style={{ fontSize: '11px', color: 'var(--color-paper-dim)', borderLeft: '2px solid var(--color-blue)', paddingLeft: '8px' }}>
                 <div style={{ color: 'var(--color-paper)', fontWeight: 600 }}>{NOMBRE_SECCION[p.seccion]}</div>
-                <div>{plural(p.intentos.length, 'intento', 'intentos')} · {p.eventos.length} eventos · {new Date(p.inicio).toLocaleDateString()}</div>
+                <div>{plural(p.intentos.length, 'intento', 'intentos')} · {p.eventos.length} eventos · {new Date(p.inicio).toLocaleDateString('es-CO')}</div>
                 {p.participanteDetectado && <div>detectado: {p.participanteDetectado}</div>}
                 {p.aviso && <div style={{ color: 'var(--color-caution)' }}>{p.aviso}</div>}
               </div>

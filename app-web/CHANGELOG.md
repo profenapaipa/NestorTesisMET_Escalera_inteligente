@@ -17,6 +17,8 @@ Las versiones de 0.1.0 a 0.8.0 se asignaron después, a partir de los hitos del 
 <!-- tabla-versiones:inicio -->
 | Versión | Hito | Qué cambió |
 |---|---|---|
+| **0.15.0** | Señales PPA con sonido cálido y un mismo ritmo | Pausar, Pensar y Actuar suenan con kalimba y marimba en registro grave, cierran ciclos completos y la luz y la vibración del cubo siguen el mismo compás que el sonido. |
+| **0.14.10** | Carga más ágil y borrado con confirmación | Las pestañas de Tutorial, Simulación, Observador e Informes se cargan la primera vez que se abren, borrar un informe guardado pide confirmación, el juego ya no elogia al jugador y se quitó código sin uso. |
 | **0.14.9** | Intentos anteriores tenues en el grafo | Mientras se juega, los recorridos de los intentos anteriores de la sesión quedan en el grafo como una huella tenue y el intento en curso se ve nítido y centrado; en los informes todos los recorridos se ven sin atenuar. |
 | **0.14.8** | Riel vertical para las vistas de Control | Control Mago de Oz, Vista del jugador y Vista de observador pasan a un riel vertical a la izquierda, con ícono y texto: expandido en pantallas anchas, contraído a íconos en las angostas y como fila en el celular. |
 | **0.14.7** | Subsección visible en Control Mago de Oz | La pestaña dice completo «1 · Control Mago de Oz» y, al entrar, Control, Vista del jugador y Vista de observador quedan en una subsección siempre visible bajo las pestañas, en lugar de un menú desplegable. |
@@ -47,6 +49,25 @@ Las versiones de 0.1.0 a 0.8.0 se asignaron después, a partir de los hitos del 
 \* Versión interna, desarrollada en el repositorio privado de la tesis antes de que empezara el historial público (numerada a partir de los hitos de su historial de commits). El historial público empieza en la **0.11.0**.
 <!-- tabla-versiones:fin -->
 
+
+## 0.15.0 · señales PPA con sonido cálido y un mismo ritmo
+
+- **Sonido nuevo** (elegido por Nestor en un laboratorio de sonido): kalimba cálida en Pausar (Sol3 → Re3) y Pensar (Sol3–La3–Si3); marimba en Actuar (vaivén Re3–La3 cada 300 ms). Registro grave, sin tonos de alarma.
+- **Ciclos completos:** Pausar 2 ciclos (4 s), Pensar 3 (4,2 s); siempre terminan. Actuar sigue hasta que quien juega levanta un cubo (en la simulación, al tocar o arrastrar una ficha), con tope de 5 s. Fuente única: `src/core/ppa/ritmoPpa.ts`.
+- **Luz y vibración al compás** en pantalla y en el firmware `Cubo_Esclavo_v3`: Pensar sube en escalones, Actuar ondula en ola de 600 ms. Piso de luz del 30 % y como máximo 1,6 destellos por segundo (WCAG 2.3.1). Firmware compilado, **pendiente de prueba en la mesa**; el maestro no cambia.
+- **Bitácora:** el apagado de Actuar por una jugada queda como `senal_apagada_por_jugada` y en el marcador EEG existente, sin códigos nuevos.
+- **Verificación nueva:** `ritmo:verificar` (pantalla y firmware al mismo compás, ciclos completos, luz segura y reenvío del maestro).
+
+## 0.14.10 · carga más ágil y borrado con confirmación
+
+- **Carga diferida:** Tutorial, Simulación, Observador, Informes y el informe general se descargan la primera vez que se abren; el bloque principal pasa de 969 a 854 KB. Abiertas una vez, quedan montadas y no pierden su bitácora.
+- **Corrección:** borrar un informe guardado ya no ocurre al primer clic; pide confirmación («¿Borrar?») y se cancela sola a los 4 s.
+- **Accesibilidad:** nombre accesible en los botones de ícono de los informes guardados; fechas y horas con formato fijo `es-CO` (informes, perfil, respaldo y marcadores EEG); enlace «Saltar al contenido» que aparece con la primera tecla Tab.
+- **Celular y tableta:** el campo «Nuevo participante» ya no abre el teclado solo.
+- **Controles nativos oscuros** (`color-scheme: dark`); los informes `.doc` siguen claros.
+- **Limpieza:** se quitaron `Platform`, `PlatformConfigPopup` y `CubeConfigPopup`, sin uso (Fase 4 de `docs/REDISENO_UI.md`).
+- **Sin elogio por jugada:** durante el juego y la simulación, los textos de jugada describen sin elogiar (se quitan «¡Bien!» y «¡Muy bien!»). Un elogio jugada a jugada puede incidir en lo que se mide; su efecto queda para un estudio futuro. «¡Lo lograste!» al final y el Tutorial gamificado se mantienen (`DECISIONES_PROYECTO.md`, 2026-12-13).
+- **Corrección:** los colores de Pensar y Actuar en pantalla no eran los del LED del cubo (#e6e600 y #00cc44 frente a #ffff66 y #00ff00); ahora salen del mismo valor que recibe el cubo.
 
 ## 0.14.9 · intentos anteriores tenues en el grafo
 

@@ -8,6 +8,7 @@ import {
   AUTO_OFF_MS, EFECTOS, type PPAPhase,
 } from '../../core/ppa/ppaColors'
 import { playPpaFeedback, playError } from '../../core/utils/ppaTones'
+import { duracionSenalMs } from '../../core/ppa/ritmoPpa'
 import { type DecisionOperador, toCsvDecisionesOperador, downloadFile, nowIso } from '../../core/control/bitacoraControl'
 import AmbientMusicPanel from '../AmbientMusicPanel'
 import { Panel, SectionTitle, Collapsible, LogPanel, TwoColumn } from '../../ui/brand'
@@ -102,6 +103,7 @@ function ControlSimulado({ pares, operatorId }: { pares: number; operatorId: str
   }
 
   function handleMove(from: number, to: number) {
+    apagarActuarPorJugada()
     if (!classifyAttempt(board, from, to, prevBoard).ok) return
     const moved = board[from]!
     const next = applyMove(board, from, to)
@@ -135,22 +137,45 @@ function ControlSimulado({ pares, operatorId }: { pares: number; operatorId: str
     fn()
   }
 
-  // Enciende la señal en pantalla y con sonido; se apaga sola a los 5 s.
+  // Enciende la señal en pantalla y con sonido; se apaga sola al cerrar sus ciclos (ritmoPpa.ts):
+  // Pausar 4 s, Pensar 4,2 s; Actuar a los 5 s o antes, si quien juega actúa.
+  const sonidos = useRef(new Map<number, () => void>())
   function dispararSenal(id: number, a: PPAPhase) {
     if (offTimers.current[id]) clearTimeout(offTimers.current[id])
     setCubeActions(prev => ({ ...prev, [id]: a }))
     setActiveAction(a)
-    playPpaFeedback(a, AUTO_OFF_MS / 1000)
+    sonidos.current.get(id)?.()
+    sonidos.current.set(id, playPpaFeedback(a, duracionSenalMs(a) / 1000))
     offTimers.current[id] = setTimeout(() => {
       setCubeActions(prev => { const n = { ...prev }; delete n[id]; return n })
       setActiveAction(null)
-      logControl({ tipo: 'senal_apagada', cuboId: id, fase: 'estado_inicial', detalle: `Señal del cubo #${id} apagada automáticamente tras ${AUTO_OFF_MS / 1000}s (simulado)` })
-    }, AUTO_OFF_MS)
+      logControl({ tipo: 'senal_apagada', cuboId: id, fase: 'estado_inicial', detalle: `Señal del cubo #${id} apagada automáticamente tras ${duracionSenalMs(a) / 1000}s (simulado)` })
+    }, duracionSenalMs(a))
   }
+
+  // Actuar se apaga cuando quien juega actúa (decisión de Nestor, 2026-12-14), como en Control:
+  // aquí «levantar» es tocar o arrastrar una ficha, o completar la jugada. Pausar y Pensar terminan.
+  function apagarActuarPorJugada() {
+    const ids = Object.entries(cubeActions).filter(([, a]) => a === 'actuar').map(([id]) => Number(id))
+    for (const id of ids) {
+      if (offTimers.current[id]) clearTimeout(offTimers.current[id])
+      sonidos.current.get(id)?.(); sonidos.current.delete(id)
+      logControl({ tipo: 'senal_apagada', cuboId: id, fase: 'estado_inicial', detalle: `Señal ACTUAR del cubo #${id} apagada: quien juega actuó (simulado)` })
+    }
+    if (!ids.length) return
+    setCubeActions(prev => { const n = { ...prev }; for (const id of ids) delete n[id]; return n })
+    setActiveAction(null)
+  }
+  // Solo al tocar una ficha: el operador elige el cubo ANTES de enviar, así que ese toque no cuenta.
+  useEffect(() => {
+    if (selectedPos !== null) apagarActuarPorJugada()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPos])
 
   function apagar() {
     const id = selectedCubeId!
     if (offTimers.current[id]) clearTimeout(offTimers.current[id])
+    sonidos.current.get(id)?.(); sonidos.current.delete(id)
     setCubeActions(prev => { const n = { ...prev }; delete n[id]; return n })
     setActiveAction(null)
     logControl({ tipo: 'senal_apagada', cuboId: id, fase: 'estado_inicial', detalle: `Operador apagó manualmente la señal del cubo #${id} (simulado)` })

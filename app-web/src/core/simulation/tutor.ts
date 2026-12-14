@@ -71,13 +71,17 @@ export function whyNoMoves(board: Board, index: number, prev?: Board | null): st
   return 'Esta ficha no puede moverse ahora.'
 }
 
+// Texto descriptivo, sin elogio: decisión de Nestor (2026-12-13). Un refuerzo
+// positivo («¡Bien!», «¡Muy bien!») puede incidir en lo que mide la
+// investigación; queda como pregunta para un estudio futuro (ver
+// DECISIONES_PROYECTO.md). Aquí solo se describe lo que pasó.
 export function successText(kind: MoveKind, team: Team, hacia?: 'derecha' | 'izquierda'): string {
   const t = TEAM_NAME[team]
   const otro = TEAM_NAME[team === 'A' ? 'B' : 'A'].ficha
   const lado = hacia ? ` hacia la ${hacia}` : ''
   return kind === 'deslizar'
-    ? `¡Bien! La ficha ${t.ficha} se deslizó una casilla${lado}.`
-    : `¡Muy bien! La ficha ${t.ficha} saltó por encima de una ficha ${otro}${lado}.`
+    ? `La ficha ${t.ficha} se deslizó una casilla${lado}.`
+    : `La ficha ${t.ficha} saltó por encima de una ficha ${otro}${lado}.`
 }
 
 // La partida ganada más corta dura n² + 2n movimientos (verificado por BFS

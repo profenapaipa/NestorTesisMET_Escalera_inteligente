@@ -5,7 +5,8 @@ import {
 import { classifyAttempt, explainError, successText } from '../../core/simulation/tutor'
 import { type BitacoraEvent, type PPAPhase, nowIso, toCsv, downloadFile } from '../../core/simulation/bitacora'
 import { playPpaFeedback, playError, playCountdownBeep } from '../../core/utils/ppaTones'
-import { PPA_HEX, PPA_TEXT, PPA_LABEL, AUTO_OFF_MS, ppaRgba, EFECTOS } from '../../core/ppa/ppaColors'
+import { PPA_HEX, PPA_TEXT, PPA_LABEL, ppaRgba, EFECTOS } from '../../core/ppa/ppaColors'
+import { duracionSenalMs } from '../../core/ppa/ritmoPpa'
 import { efectoCuenta } from '../../core/ppa/efectosCubo'
 import { usePpaMotor, type EventoPpa } from '../../core/ppa/usePpaMotor'
 import PanelMediacion from '../ppa/PanelMediacion'
@@ -60,7 +61,7 @@ function PracticaLibre({ pares, operatorId, participante }: { pares: number; ope
   const [previosPorPares, setPreviosPorPares] = useState<Record<number, number[][]>>({})
   const [, setTick] = useState(0)
   // Señal PPA que el operador envía: se ve en el cubo seleccionado (o en el último movido) del tablero 3D,
-  // con color, temblor y cono, y se apaga sola a los AUTO_OFF_MS (como en Control y en Control simulado).
+  // con color, temblor y cono, y se apaga sola al cerrar sus ciclos (duracionSenalMs; Actuar antes si quien juega actúa), como en Control.
   const [cubeActions, setCubeActions] = useState<Record<number, PPAPhase>>({})
   const ultimoCuboRef = useRef<number | null>(null)
   const offTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({})
@@ -138,17 +139,36 @@ function PracticaLibre({ pares, operatorId, participante }: { pares: number; ope
   }
   const motor = usePpaMotor({ activo: session === 'jugando', onEvento: onEventoPpa })
   // El operador toca el anillo de una fase: señal en pantalla y sonido.
+  // Cada fase dura sus ciclos completos (ritmoPpa.ts), igual que en Control.
   function enviarFase(fase: PPAPhase) {
     motor.enviar(fase, `Operador envió ${fase.toUpperCase()} por iniciativa propia`)
     setLastActivation({ fase, at: nowIso() })
-    playPpaFeedback(fase, AUTO_OFF_MS / 1000)
+    sonido.current?.detener()
+    sonido.current = { fase, detener: playPpaFeedback(fase, duracionSenalMs(fase) / 1000) }
     const id = (selected !== null ? board[selected]?.id : undefined) ?? ultimoCuboRef.current
     if (id != null) {
       if (offTimers.current[id]) clearTimeout(offTimers.current[id])
       setCubeActions(prev => ({ ...prev, [id]: fase }))
-      offTimers.current[id] = setTimeout(() => setCubeActions(prev => { const n = { ...prev }; delete n[id]; return n }), AUTO_OFF_MS)
+      offTimers.current[id] = setTimeout(() => setCubeActions(prev => { const n = { ...prev }; delete n[id]; return n }), duracionSenalMs(fase))
     }
   }
+
+  // Actuar se apaga cuando quien juega actúa (decisión de Nestor, 2026-12-14), como en Control:
+  // aquí «levantar» es tocar o arrastrar una ficha, o completar la jugada. Pausar y Pensar terminan.
+  const sonido = useRef<{ fase: PPAPhase; detener: () => void } | null>(null)
+  function apagarActuarPorJugada() {
+    if (sonido.current?.fase === 'actuar') { sonido.current.detener(); sonido.current = null }
+    const ids = Object.entries(cubeActions).filter(([, a]) => a === 'actuar').map(([id]) => Number(id))
+    if (!ids.length) return
+    for (const id of ids) if (offTimers.current[id]) clearTimeout(offTimers.current[id])
+    setCubeActions(prev => { const n = { ...prev }; for (const id of ids) delete n[id]; return n })
+  }
+  // Solo al tocar una ficha (no al cambiar las señales): un Actuar enviado con una ficha ya
+  // tocada sigue hasta la jugada.
+  useEffect(() => {
+    if (selected !== null) apagarActuarPorJugada()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected])
 
   function abortToIdle(newPares: number) {
     timers.current.forEach(clearTimeout)
@@ -216,6 +236,7 @@ function PracticaLibre({ pares, operatorId, participante }: { pares: number; ope
   }
 
   function handleMove(from: number, to: number) {
+    apagarActuarPorJugada()
     const res = classifyAttempt(board, from, to, prevBoard)
     if (!res.ok) return
     const piece = board[from]!

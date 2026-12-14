@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { PPA_RGB, PPA_TEXT, PPA_VIBRATION, PPA_VIB_PATTERN, INVALIDO_HEX, type PPAPhase } from '../../core/ppa/ppaColors'
+import { PPA_RGB, PPA_TEXT, PPA_VIBRATION, INVALIDO_HEX, type PPAPhase } from '../../core/ppa/ppaColors'
+import { brilloPpa, vibracionPpa } from '../../core/ppa/ritmoPpa'
 import type { CeldaTablero, CuboLevantado, CubeVisual } from './TableroFisico'
 import {
   MEDIA_BANDEJA as HXB, ALTO_ESCENA, ANCHO_ESCENA, CAMARA_MDF, CAMARA_MINIMALISTA, CASILLAS, GROSOR, PASO, W_REGLETA,
@@ -124,28 +125,23 @@ type Pulso = { k: number; dx: number; dy: number; on: boolean }
 const REDUCIDO = '(prefers-reduced-motion: reduce)'
 
 /** Estado del pulso de una fase a los `ms` de iniciada la señal. Mismo patrón y ciclo que el
- *  firmware (PPA_VIB_PATTERN, que repite mientras dure la señal): intensidad de la luz `k`
+ *  firmware (ritmoPpa.ts, que repite mientras dure la señal): intensidad de la luz `k`
  *  (0,3 en reposo → 1 encendido) y temblor de 1-2 px mientras el motor estaría encendido. */
-function calcularPulso(patron: Patron, ms: number): Pulso {
+function calcularPulso(patron: Patron, ms: number, desfaseTemblorMs = 0): Pulso {
   // Blanco fijo: luz sin vibración. Inválido (EF=3 del firmware): naranja continuo al 70 % durante 1 s.
   if (patron === 'fijo') return { k: 1, on: false, dx: 0, dy: 0 }
   // Desconectado: balanceo lento (≈ 3 s por ciclo, ±2 px).
-  if (patron === 'flota') return { k: 1, on: false, dx: 0, dy: 2 * Math.sin((2 * Math.PI * ms) / 3000) }
-  const tramos = patron === 'invalido' ? [] : PPA_VIB_PATTERN[patron].tramosMs
+  if (patron === 'flota') return { k: 1, on: false, dx: 0, dy: 2 * Math.sin((2 * Math.PI * (ms + desfaseTemblorMs)) / 3000) }
+  // Señal PPA: luz y vibración siguen el ritmo compartido con el sonido y el firmware
+  // (ritmoPpa.ts, 2026-12-13). Inválido: luz plena y vibración continua al 70 %.
+  const k = patron === 'invalido' ? 1 : brilloPpa(patron, ms)
+  const v = patron === 'invalido' ? 1 : vibracionPpa(patron, ms)
   const vib = patron === 'invalido' ? 0.7 : PPA_VIBRATION[patron]
-  let on = true
-  let rampa = 1
-  if (tramos.length) {
-    const ciclo = tramos.reduce((a, b) => a + b, 0)
-    let s = ms % ciclo
-    let i = 0
-    while (s >= tramos[i]) { s -= tramos[i]; i++ }
-    on = i % 2 === 0
-    rampa = Math.min(1, s / 40, (tramos[i] - s) / 40)
-  }
-  const k = on ? 0.3 + 0.7 * rampa : 0.3
-  const amp = on ? (0.8 + 1.2 * vib) * Math.min(1, 0.35 + rampa) : 0
-  const t = ms / 1000
+  const on = v > 0
+  const amp = on ? (0.8 + 1.2 * vib) * v : 0
+  // El desfase por cubo solo varía el temblor (que no tiemblen todos igual); la luz y el
+  // pulso van al compás de la señal en todos los cubos, como en los cubos físicos.
+  const t = (ms + desfaseTemblorMs) / 1000
   return { k, on, dx: amp * Math.sin(2 * Math.PI * 13 * t), dy: 0.6 * amp * Math.sin(2 * Math.PI * 17 * t + 1) }
 }
 
@@ -179,7 +175,7 @@ function usePulso(fase: Patron | undefined, t0: number | undefined, id: number):
   const activo = fase !== undefined && t0 !== undefined && !esReducido()
   const t = useSyncExternalStore(activo ? suscribirReloj : sinSuscripcion, leerReloj, leerReloj)
   if (!activo) return undefined
-  return calcularPulso(fase, Math.max(0, t - t0) + id * 377)
+  return calcularPulso(fase, Math.max(0, t - t0), id * 377)
 }
 
 /** Efecto EF=<n> del firmware en curso (efectosCubo.ts): color del paso vigente (null = color de

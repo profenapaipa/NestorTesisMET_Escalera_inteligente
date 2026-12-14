@@ -1,22 +1,35 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import App, { type ControlSnapshot } from './App'
 import PantallaInicio from './components/PantallaInicio'
-import InformeGeneral from './components/informe/InformeGeneral'
 import { BotonTerminarSesion } from './components/informe/botones'
 import MenuPerfil from './components/MenuPerfil'
 import Creditos from './components/Creditos'
 import { AvisoVersionNueva, DistintivoVersion, GuiaVista, Limitaciones } from './components/ayuda/Ayuda'
 import { SesionProvider, useSesion } from './core/session/sesion'
 import { sembrarSesionesDeEjemplo } from './core/session/semilla'
-import TutorialTab from './components/TutorialTab'
-import SimulacionLibreTab from './components/SimulacionLibreTab'
-import ObservadorTab from './components/ObservadorTab'
-import InformesTab from './components/InformesTab'
 import VistaJugador from './components/jugador/VistaJugador'
 import { StepMark, WIDE_MAX } from './ui/brand'
 import { ChevronsLeft, ChevronsRight, Eye, MonitorPlay, Wand2 } from 'lucide-react'
 
 type Tab = 'control' | 'jugador' | 'tutorial' | 'libre' | 'observador' | 'informes'
+
+// Carga diferida (mejora m1, 2026-12-13): Tutorial, Simulación, Observador,
+// Informes y el informe general se descargan la primera vez que se abren, no
+// al entrar. Una vez abiertas quedan montadas (no se pierde su bitácora).
+const TutorialTab = lazy(() => import('./components/TutorialTab'))
+const SimulacionLibreTab = lazy(() => import('./components/SimulacionLibreTab'))
+const ObservadorTab = lazy(() => import('./components/ObservadorTab'))
+const InformesTab = lazy(() => import('./components/InformesTab'))
+const InformeGeneral = lazy(() => import('./components/informe/InformeGeneral'))
+
+function Cargando() {
+  return (
+    <div role="status" aria-live="polite" style={{
+      flex: 1, display: 'grid', placeItems: 'center',
+      color: 'var(--color-paper-faint)', fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '0.08em',
+    }}>Cargando…</div>
+  )
+}
 
 const TABS: { id: Tab; label: string; short: string; mode: string; modeColor: string }[] = [
   { id: 'control', label: '1 · Control Mago de Oz', short: '1 · Control', mode: 'Hardware real', modeColor: 'var(--color-online)' },
@@ -71,6 +84,9 @@ function Shell() {
   // Última subvista usada del grupo Control: al volver a la pestaña se abre ahí.
   const ultimaSub = useRef<Tab>('control')
   useEffect(() => { if (EN_GRUPO.has(tab)) ultimaSub.current = tab }, [tab])
+  // Pestañas ya abiertas al menos una vez: solo esas se montan (carga diferida).
+  const [abiertas, setAbiertas] = useState<ReadonlySet<Tab>>(() => new Set<Tab>([tab]))
+  useEffect(() => { setAbiertas(prev => prev.has(tab) ? prev : new Set(prev).add(tab)) }, [tab])
   const estiloPestana = (active: boolean): React.CSSProperties => ({
     display: 'flex', alignItems: 'center', gap: '7px', padding: '12px 14px 10px',
     background: 'transparent', border: 'none', cursor: 'pointer',
@@ -87,6 +103,10 @@ function Shell() {
       height: '100dvh', overflow: 'hidden', display: 'flex', flexDirection: 'column',
       background: 'var(--color-bg)', color: 'var(--color-paper)', fontFamily: 'var(--font-sans)',
     }}>
+      {/* Enlace para saltar las pestañas con el teclado: invisible hasta que
+          recibe el foco (primera tecla Tab). */}
+      <a href="#contenido" className="saltar-contenido"
+        onClick={e => { e.preventDefault(); document.getElementById('contenido')?.focus() }}>Saltar al contenido</a>
       {/* Pestañas con el mismo lenguaje del resto: etiqueta mono en
           mayúsculas, la activa marcada con el medio escalón azul y un filo
           inferior — no botones redondeados de colores sueltos. */}
@@ -199,7 +219,7 @@ function Shell() {
           </button>
         </nav>
       )}
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, minHeight: 0 }}>
+      <main id="contenido" tabIndex={-1} style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, minHeight: 0, outline: 'none' }}>
       {/* Fase 2 de la guía: cómo usar la vista abierta (se puede cerrar). */}
       <GuiaVista key={tab} vista={tab} />
 
@@ -217,22 +237,30 @@ function Shell() {
         <VistaJugador />
       </div>
       <div style={{ display: tab === 'tutorial' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-        <TutorialTab operatorId={operatorId} participante={participante}
-          onGoToFreeSim={() => { setSimPares(5); setTab('libre') }} />
+        {abiertas.has('tutorial') && <Suspense fallback={<Cargando />}>
+          <TutorialTab operatorId={operatorId} participante={participante}
+            onGoToFreeSim={() => { setSimPares(5); setTab('libre') }} />
+        </Suspense>}
       </div>
       <div style={{ display: tab === 'libre' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-        <SimulacionLibreTab operatorId={operatorId} participante={participante}
-          pares={simPares} setPares={setSimPares} />
+        {abiertas.has('libre') && <Suspense fallback={<Cargando />}>
+          <SimulacionLibreTab operatorId={operatorId} participante={participante}
+            pares={simPares} setPares={setSimPares} />
+        </Suspense>}
       </div>
       <div style={{ display: tab === 'observador' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-        <ObservadorTab snapshot={snapshot} operatorId={operatorId} />
+        {abiertas.has('observador') && <Suspense fallback={<Cargando />}>
+          <ObservadorTab snapshot={snapshot} operatorId={operatorId} />
+        </Suspense>}
       </div>
       {/* Los informes guardados: la única pestaña que no mira la sesión en
           curso sino el archivo de todas las anteriores. */}
       <div style={{ display: tab === 'informes' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-        <InformesTab activo={tab === 'informes'} />
+        {abiertas.has('informes') && <Suspense fallback={<Cargando />}>
+          <InformesTab activo={tab === 'informes'} />
+        </Suspense>}
       </div>
-      </div>
+      </main>
       </div>
 
       {creditos && <Creditos onCerrar={() => setCreditos(false)} />}
@@ -240,9 +268,11 @@ function Shell() {
       <AvisoVersionNueva onRevisar={() => setLimitaciones(true)} />
 
       {informeAbierto && (
-        <InformeGeneral
-          onCerrar={() => setInformeAbierto(false)}
-          onCerrarSesion={() => { cerrarSesion(); setInformeAbierto(false) }} />
+        <Suspense fallback={null}>
+          <InformeGeneral
+            onCerrar={() => setInformeAbierto(false)}
+            onCerrarSesion={() => { cerrarSesion(); setInformeAbierto(false) }} />
+        </Suspense>
       )}
     </div>
   )

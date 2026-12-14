@@ -28,6 +28,9 @@ function Linea({ titulo, children }: { titulo: string; children: React.ReactNode
   )
 }
 
+// Fecha y hora con formato fijo en español, no el que traiga el navegador.
+const FECHA = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+
 function abrirEnPestana(html: string) {
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
   window.open(url, '_blank', 'noopener')
@@ -54,6 +57,20 @@ export default function PanelRespaldo({ alCambiar }: { alCambiar: () => void }) 
   const refrescar = () => { void listarInformes().then(setInformes) }
   useEffect(refrescar, [salud.ultimoGuardado, versionInformes])
 
+  // Borrar un informe pide confirmación en dos pasos, como Reiniciar en Control:
+  // el mismo botón cambia a «¿Borrar?» y, si no se confirma en 4 s, vuelve solo.
+  // Antes borraba al primer clic (revisión Vercel, 2026-12-13).
+  const [porBorrar, setPorBorrar] = useState<string | null>(null)
+  useEffect(() => {
+    if (!porBorrar) return
+    const t = setTimeout(() => setPorBorrar(null), 4000)
+    return () => clearTimeout(t)
+  }, [porBorrar])
+  const pulsarBorrar = (id: string) => {
+    if (porBorrar === id) { setPorBorrar(null); void borrarInforme(id) }
+    else setPorBorrar(id)
+  }
+
   const nota = (texto: string, error = false) => setMensaje({ texto, error })
 
   async function restaurar(f: File | null | undefined) {
@@ -68,7 +85,7 @@ export default function PanelRespaldo({ alCambiar }: { alCambiar: () => void }) 
   }
 
   const idbMal = salud.idb !== 'ok'
-  const hora = salud.ultimoGuardado ? new Date(salud.ultimoGuardado).toLocaleTimeString() : null
+  const hora = salud.ultimoGuardado ? new Date(salud.ultimoGuardado).toLocaleTimeString('es-CO') : null
 
   return (
     <Panel>
@@ -143,11 +160,14 @@ export default function PanelRespaldo({ alCambiar }: { alCambiar: () => void }) 
               <div key={i.id} style={{ ...fila, justifyContent: 'space-between', fontSize: '11.5px', borderTop: '1px solid var(--color-line)', paddingTop: '6px' }}>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ color: 'var(--color-paper)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.titulo}</div>
-                  <div style={{ color: 'var(--color-paper-faint)' }}>{i.participante} · {new Date(i.creado).toLocaleString()}</div>
+                  <div style={{ color: 'var(--color-paper-faint)' }}>{i.participante} · {FECHA.format(new Date(i.creado))}</div>
                 </div>
-                <button onClick={() => abrirEnPestana(i.html)} style={smallBtn} title="Abrir en otra pestaña"><ExternalLink size={11} /></button>
-                <button onClick={() => descargar(`${i.titulo}.html`.replace(/[^\w.-]+/g, '-'), i.html, 'text/html;charset=utf-8')} style={smallBtn} title="Descargar"><Download size={11} /></button>
-                <button onClick={() => void borrarInforme(i.id)} style={smallBtn} title="Borrar"><Trash2 size={11} /></button>
+                <button onClick={() => abrirEnPestana(i.html)} style={smallBtn} title="Abrir en otra pestaña" aria-label={`Abrir «${i.titulo}» en otra pestaña`}><ExternalLink size={11} aria-hidden="true" /></button>
+                <button onClick={() => descargar(`${i.titulo}.html`.replace(/[^\w.-]+/g, '-'), i.html, 'text/html;charset=utf-8')} style={smallBtn} title="Descargar" aria-label={`Descargar «${i.titulo}»`}><Download size={11} aria-hidden="true" /></button>
+                {porBorrar === i.id
+                  ? <button onClick={() => pulsarBorrar(i.id)} style={{ ...smallBtn, borderColor: 'var(--color-red)', color: 'var(--color-red)' }}
+                      aria-label={`Confirmar: borrar «${i.titulo}»`}>¿Borrar?</button>
+                  : <button onClick={() => pulsarBorrar(i.id)} style={smallBtn} title="Borrar" aria-label={`Borrar «${i.titulo}»`}><Trash2 size={11} aria-hidden="true" /></button>}
               </div>
             ))}
           </div>

@@ -33,7 +33,7 @@ export default function BotonesMarcadorEeg({ seccion, pares, alMarcar }: {
     const detalle = `Marcador manual: ${texto.toLowerCase()}`
     sesion.registrarEvento({ seccion, tipo, detalle, pares })
     alMarcar?.(tipo, detalle)
-    setUltimo(`${texto} (código ${CODIGOS_MARCADOR[tipo]}) · ${new Date().toLocaleTimeString()}`)
+    setUltimo(`${texto} (código ${CODIGOS_MARCADOR[tipo]}) · ${new Date().toLocaleTimeString('es-CO')}`)
   }
 
   return (

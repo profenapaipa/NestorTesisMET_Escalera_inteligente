@@ -7,6 +7,8 @@
 // PENDIENTES_TESIS.md, "Frecuencia de vibración de Pausar imperceptible").
 // El valor exacto sigue sin calibrar contra hardware real.
 
+import { RITMO_TRAMOS } from './ritmoPpa'
+
 export type PPAPhase = 'pausar' | 'pensar' | 'actuar'
 
 // Duración antes de que una señal enviada se apague sola (o vuelva al
@@ -23,10 +25,14 @@ export const PPA_RGB: Record<PPAPhase, [number, number, number]> = {
   actuar: [0, 255, 0],
 }
 
+// Mismo color en pantalla que en el LED del cubo físico (Nestor, 2026-12-13):
+// se deriva de PPA_RGB, que es lo que recibe el cubo, para que la simulación
+// y el tablero no muestren un amarillo o un verde distintos a los reales.
+const aHex = ([r, g, b]: [number, number, number]) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')
 export const PPA_HEX: Record<PPAPhase, string> = {
-  pausar: '#00bfff',
-  pensar: '#e6e600',
-  actuar: '#00cc44',
+  pausar: aHex(PPA_RGB.pausar), // #00bfff
+  pensar: aHex(PPA_RGB.pensar), // #ffff66
+  actuar: aHex(PPA_RGB.actuar), // #00ff00
 }
 
 export const PPA_TEXT: Record<PPAPhase, string> = {
@@ -60,20 +66,23 @@ export const PPA_FRASE: Record<PPAPhase, string> = {
 // vibración formen un solo código y se aprenda por repetición:
 //   · Pausar: dos pulsos largos (550 ms, 350 ms entre ellos, 1,2 s de reposo).
 //   · Pensar: tres pulsos cortos (150 ms, separados 150 ms, 650 ms de reposo).
-//   · Actuar: vibración continua, como su barrido sonoro continuo.
-// `id` es el valor de VP= que interpreta el cubo (0 = continua). Los tramos
-// alternan encendido/apagado empezando encendido; deben coincidir con
-// VP_PAUSAR / VP_PENSAR del firmware.
+//   · Actuar: vibración continua que marca el vaivén «un-dos» (VP=3, 2026-12-13/14).
+// Desde el 2026-12-13 la LUZ también sigue el compás (ritmoPpa.ts). `id` es el
+// valor de VP= que interpreta el cubo (3 = continua en ola; un cubo con firmware
+// anterior la trata como continua y parpadea con F=, como antes). Los tramos
+// salen de ritmoPpa.ts y deben coincidir con VP_PAUSAR / VP_PENSAR del firmware
+// (lo comprueba `npm run ritmo:verificar`).
 export const PPA_VIB_PATTERN: Record<PPAPhase, { id: number; patron: string; tramosMs: number[] }> = {
-  pausar: { id: 1, patron: 'dos pulsos largos', tramosMs: [550, 350, 550, 1200] },
-  pensar: { id: 2, patron: 'tres pulsos cortos', tramosMs: [150, 150, 150, 150, 150, 650] },
-  actuar: { id: 0, patron: 'continua', tramosMs: [] },
+  pausar: { id: 1, patron: 'dos pulsos largos', tramosMs: RITMO_TRAMOS.pausar },
+  pensar: { id: 2, patron: 'tres pulsos cortos', tramosMs: RITMO_TRAMOS.pensar },
+  actuar: { id: 3, patron: 'continua, al vaivén', tramosMs: [] },
 }
 
+// Sonido cálido (elección de Nestor, 2026-12-14; laboratorio de sonido). Duraciones en ritmoPpa.ts.
 export const PPA_SOUND_LABEL: Record<PPAPhase, string> = {
-  pausar: '250 Hz',
-  pensar: 'bip-bip-bip 600 Hz',
-  actuar: '600→1000 Hz',
+  pausar: 'kalimba: dos notas que bajan · 2 ciclos',
+  pensar: 'kalimba: tres notas que suben · 3 ciclos',
+  actuar: 'marimba: vaivén de dos notas · hasta que actúa',
 }
 
 // rgba(...) derivado del color real de cada fase — para que el mismo tono

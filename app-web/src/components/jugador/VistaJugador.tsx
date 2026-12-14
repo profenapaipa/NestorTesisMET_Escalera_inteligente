@@ -17,6 +17,8 @@ const AZUL = '#0000ff', ROJO = '#ff0000'
 
 // Mensajes cortos y concretos: qué está pasando y qué hacer.
 function mensaje(s: VistaJugadorSnapshot): { titulo: string; texto?: string; color?: string } {
+  // Al final sí se celebra (Nestor, 2026-12-13): la partida ya terminó y no
+  // sesga lo que se mide. Lo que no lleva elogio es cada jugada durante el juego.
   if (s.fin === 'victoria') return { titulo: '¡Lo lograste!', texto: 'Cambiaste de lugar a todos los cubos.', color: 'var(--color-online)' }
   if (s.fin === 'bloqueo') return { titulo: 'Ya no quedan jugadas', texto: 'Vamos a ordenar los cubos para intentarlo otra vez.' }
   switch (s.estado) {

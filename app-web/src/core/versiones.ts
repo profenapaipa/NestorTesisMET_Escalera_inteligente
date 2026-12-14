@@ -29,6 +29,33 @@ const c = (texto: string): Cambio => ({ tipo: 'correccion', texto })
 
 export const HISTORIAL_VERSIONES: Version[] = [
   {
+    version: '0.15.0', publica: true,
+    titulo: 'Señales PPA con sonido cálido y un mismo ritmo',
+    cambios: 'Pausar, Pensar y Actuar suenan con kalimba y marimba en registro grave, cierran ciclos completos y la luz y la vibración del cubo siguen el mismo compás que el sonido.',
+    detalle: [
+      n('Sonido nuevo, elegido por Nestor en un laboratorio de sonido: kalimba cálida en Pausar (dos notas que bajan) y en Pensar (tres que suben), y marimba en Actuar (vaivén de dos notas). Todo en registro grave, sin tonos agudos ni de alarma.'),
+      m('Cada señal cierra ciclos completos: Pausar, 2 ciclos (4 s); Pensar, 3 ciclos (4,2 s). Actuar sigue hasta que quien juega levanta un cubo (o toca una ficha en la simulación), con un tope de 5 s.'),
+      m('La luz y la vibración del cubo siguen el mismo ritmo que el sonido, en pantalla y en el firmware del cubo: Pensar sube en escalones y Actuar ondula con el vaivén. La luz nunca baja del 30 % ni destella más de 1,6 veces por segundo. El firmware está pendiente de prueba en la mesa.'),
+      n('Verificación nueva (ritmo:verificar): pantalla y firmware al mismo compás, ciclos completos y luz segura.'),
+    ],
+  },
+  {
+    version: '0.14.10', publica: true,
+    titulo: 'Carga más ágil y borrado con confirmación',
+    cambios: 'Las pestañas de Tutorial, Simulación, Observador e Informes se cargan la primera vez que se abren, borrar un informe guardado pide confirmación, el juego ya no elogia al jugador y se quitó código sin uso.',
+    detalle: [
+      m('Carga inicial más liviana: Tutorial, Simulación, Observador, Informes y el informe general se descargan la primera vez que se abren (el bloque principal pasa de 969 a 854 KB). Una vez abiertas quedan montadas y no pierden su bitácora.'),
+      c('Borrar un informe guardado lo borraba al primer clic: ahora el botón pasa a «¿Borrar?» y, si no se confirma en 4 segundos, vuelve solo.'),
+      m('Los botones de ícono de los informes guardados tienen nombre para lectores de pantalla y las fechas y horas salen siempre en formato español (informes, perfil, respaldo y marcadores EEG).'),
+      n('Enlace «Saltar al contenido»: con la primera tecla Tab aparece y lleva directo a la vista, sin pasar por las pestañas. Con el ratón no se ve.'),
+      m('En celular y tableta, el campo «Nuevo participante» ya no abre el teclado solo al entrar.'),
+      m('Los controles nativos (barras de desplazamiento, selectores) se pintan oscuros como la interfaz; los informes siguen claros.'),
+      m('Se quitaron tres componentes sin uso de la versión anterior de la interfaz.'),
+      m('Sin elogio por jugada: durante el juego y la simulación, los textos de jugada describen lo que pasó sin «¡Bien!» ni «¡Muy bien!». Un elogio jugada a jugada puede incidir en lo que mide la investigación; su efecto queda para un estudio futuro. «¡Lo lograste!» al final de la partida y el Tutorial gamificado se mantienen.'),
+      c('Los colores de Pensar y Actuar en la pantalla no eran los del LED del cubo: ahora salen del mismo valor que recibe el cubo.'),
+    ],
+  },
+  {
     version: '0.14.9', publica: true,
     titulo: 'Intentos anteriores tenues en el grafo',
     cambios: 'Mientras se juega, los recorridos de los intentos anteriores de la sesión quedan en el grafo como una huella tenue y el intento en curso se ve nítido y centrado; en los informes todos los recorridos se ven sin atenuar.',

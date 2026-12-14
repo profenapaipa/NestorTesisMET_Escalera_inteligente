@@ -131,6 +131,22 @@
 //   - No bloquea: máquina de estados con millis(), como el parpadeo.
 //   - Cierra el pendiente "Diferenciar el patrón de vibración por fase".
 //   - Cargar junto con Maestro_v3 de la misma fecha (reenvía VP=).
+//  ================================================================
+//  2026-12-13/14: la luz y Actuar siguen el compás del sonido PPA
+//  ================================================================
+//   - Con VP=1..3 el LED ya no parpadea con F=: su brillo sigue el ritmo de
+//     la fase (brilloRitmo), igual que el tablero 3D de la pantalla.
+//   - VP=3 (nuevo) = Actuar: vibración continua que marca el vaivén del
+//     sonido (60-100 % de su intensidad, una ola cada 0,6 s).
+//   - Pausar pasa a { 500, 200, 500, 800 } (ciclo de 2 s), elegido por
+//     Nestor en el laboratorio de sonido (2026-12-14).
+//   - El cubo no decide cuándo apagarse: lo apaga la orden del frontend
+//     (Pausar 4 s, Pensar 4,2 s, Actuar al levantar un cubo o a los 5 s). Un cubo con firmware anterior
+//     trata VP=3 como continua y parpadea con F=, como antes.
+//   - Constantes RITMO_* = src/core/ppa/ritmoPpa.ts (npm run ritmo:verificar).
+//   - El maestro (Maestro_v4) no cambia: ya reenvía cualquier VP>0.
+//   - SIN PROBAR EN PLACA: compilado únicamente. Falta calibrar en la mesa
+//     si la ola de Actuar se siente en el motor de moneda.
 // ============================================================
 
 #include <WiFi.h>
@@ -273,6 +289,7 @@ int   efectoNumPasos             = 0;
 int   efectoPasoActual           = 0;
 unsigned long efectoInicioPaso   = 0;
 bool  efectoActivo               = false;
+bool  ritmoLuzActivo             = false; // luz al compás de la señal PPA (VP=1..3)
 
 // definición de funciones
 
@@ -280,6 +297,7 @@ bool  efectoActivo               = false;
 // estado de "desconectado" o justo al reconectar.
 void setColorSolid(int r, int g, int b) {
   efectoActivo = false; // un comando normal cancela cualquier efecto EF= en curso
+  ritmoLuzActivo = false;
   analogWrite(Rpin, r);
   analogWrite(Gpin, g);
   analogWrite(Bpin, b);
@@ -332,8 +350,67 @@ void actualizarVibracion() {
 // --- Patrón de vibración por fase (VP=<n>, 2026-11-20) ---------------------
 // Tramos alternados encendido/apagado en ms, empezando encendido; el ciclo
 // se repite mientras dure la señal. Mismos tiempos que el sonido de la fase.
-const unsigned int VP_PAUSAR[] = { 550, 350, 550, 1200 };          // dos pulsos largos
+const unsigned int VP_PAUSAR[] = { 500, 200, 500, 800 };           // dos pulsos largos (2026-12-14)
 const unsigned int VP_PENSAR[] = { 150, 150, 150, 150, 150, 650 }; // tres pulsos cortos
+
+// --- Ritmo PPA de la LUZ y de Actuar (VP=3), 2026-12-13 ---------------------
+// Pedido de Nestor: la luz y la vibración siguen el compás del sonido Kalimba.
+// MISMAS constantes que src/core/ppa/ritmoPpa.ts del frontend (lo comprueba
+// `npm run ritmo:verificar`). Brillo 0-1 que multiplica el color de la fase:
+//   Pausar: dos pulsos (el 2.º más tenue) que se apagan un poco mientras
+//           suena su nota; reposo al 30 %.
+//   Pensar: la luz SUBE en tres escalones (no parpadea) y baja despacio.
+//   Actuar (VP=3): luz y vibración marcan el vaivén «un-dos» (una ola cada
+//           0,6 s, máxima en el «un»).
+// Nunca baja del 30 % (el color de la fase se ve siempre) y ninguna fase
+// alterna fuerte/débil más de ~1 vez por segundo (WCAG 2.3.1: máx. 3).
+const float RITMO_PISO             = 0.30f;
+const unsigned long RITMO_RAMPA_MS = 40;
+const float RITMO_PAUSAR_PICO_1    = 1.00f;
+const float RITMO_PAUSAR_PICO_2    = 0.80f;
+const float RITMO_PAUSAR_CAIDA     = 0.30f;
+const float RITMO_PENSAR_ESCALON_1 = 0.55f;
+const float RITMO_PENSAR_ESCALON_2 = 0.78f;
+const float RITMO_PENSAR_ESCALON_3 = 1.00f;
+const unsigned long RITMO_ACTUAR_CICLO_MS = 600;
+const float RITMO_ACTUAR_MIN       = 0.65f;
+const float RITMO_ACTUAR_VIB_MIN   = 0.60f;
+unsigned long ritmoLuzUltimo = 0;
+unsigned long vibOlaUltima = 0;
+
+float olaRitmo(unsigned long ms) {
+  return 0.5f + 0.5f * cosf(2.0f * PI * (float)(ms % RITMO_ACTUAR_CICLO_MS) / (float)RITMO_ACTUAR_CICLO_MS);
+}
+
+float brilloRitmo(int patron, unsigned long ms) {
+  if (patron == 3) return RITMO_ACTUAR_MIN + (1.0f - RITMO_ACTUAR_MIN) * olaRitmo(ms);
+  const unsigned int* t = (patron == 1) ? VP_PAUSAR : VP_PENSAR;
+  int n = (patron == 1) ? 4 : 6;
+  unsigned long ciclo = 0;
+  for (int k = 0; k < n; k++) ciclo += t[k];
+  unsigned long s = ms % ciclo;
+  int i = 0;
+  while (i < n - 1 && s >= t[i]) { s -= t[i]; i++; }
+  if (patron == 1) {
+    if (i % 2 == 1) return RITMO_PISO;
+    float pico = (i == 0) ? RITMO_PAUSAR_PICO_1 : RITMO_PAUSAR_PICO_2;
+    float nivel = pico * (1.0f - RITMO_PAUSAR_CAIDA * (float)s / (float)t[i]);
+    float a = (float)s / RITMO_RAMPA_MS, b = (float)(t[i] - s) / RITMO_RAMPA_MS;
+    float r = a < b ? a : b; if (r > 1.0f) r = 1.0f;
+    return RITMO_PISO + (nivel - RITMO_PISO) * r;
+  }
+  const float esc[3] = { RITMO_PENSAR_ESCALON_1, RITMO_PENSAR_ESCALON_2, RITMO_PENSAR_ESCALON_3 };
+  if (i < 5) {
+    int e = i / 2;
+    float antes = (e == 0) ? RITMO_PISO : esc[e - 1];
+    float ahora = esc[e];
+    if (i % 2 == 1) return ahora;              // hueco entre notas: se sostiene
+    float r = (float)s / RITMO_RAMPA_MS; if (r > 1.0f) r = 1.0f;
+    return antes + (ahora - antes) * r;
+  }
+  return esc[2] + (RITMO_PISO - esc[2]) * (float)s / (float)t[5];
+}
+
 int vibPatron = 0;               // 0 = continua
 float vibPatronIntensidad = 0.0f;
 unsigned long vibPatronInicio = 0;
@@ -342,6 +419,7 @@ bool vibPatronEncendido = false;
 void detenerPatronVibracion() {
   vibPatron = 0;
   vibPatronEncendido = false;
+  ritmoLuzActivo = false;
 }
 
 void iniciarPatronVibracion(int patron, float intensidad) {
@@ -349,11 +427,23 @@ void iniciarPatronVibracion(int patron, float intensidad) {
   vibPatronIntensidad = intensidad;
   vibPatronInicio = millis();
   vibPatronEncendido = true;
-  aplicarVibracion(intensidad);  // el primer tramo siempre es encendido
+  ritmoLuzActivo = true;
+  ritmoLuzUltimo = 0;
+  vibOlaUltima = millis();
+  aplicarVibracion(intensidad);  // el primer tramo (o el «un» de Actuar) siempre es pleno
 }
 
 void actualizarPatronVibracion() {
   if (vibPatron == 0) return;
+  if (vibPatron == 3) {
+    // Actuar: continua, con una ola suave de intensidad al compás de la melodía.
+    if (vibArranqueHasta == 0 && millis() - vibOlaUltima >= 40) {
+      vibOlaUltima = millis();
+      float ola = olaRitmo(millis() - vibPatronInicio);
+      aplicarVibracion(vibPatronIntensidad * (RITMO_ACTUAR_VIB_MIN + (1.0f - RITMO_ACTUAR_VIB_MIN) * ola));
+    }
+    return;
+  }
   const unsigned int* tramos = (vibPatron == 1) ? VP_PAUSAR : VP_PENSAR;
   int n = (vibPatron == 1) ? 4 : 6;
   unsigned long ciclo = 0;
@@ -369,6 +459,18 @@ void actualizarPatronVibracion() {
     vibPatronEncendido = encendido;
     aplicarVibracion(encendido ? vibPatronIntensidad : 0.0f);
   }
+}
+
+// Luz al compás de la señal PPA. Cede ante un efecto EF= y ante el pulso de
+// identificación, que escriben el LED por su cuenta. No bloquea.
+void actualizarRitmoLuz() {
+  if (!ritmoLuzActivo || vibPatron == 0 || efectoActivo || identPulsoActivo) return;
+  if (millis() - ritmoLuzUltimo < 15) return;   // ~66 actualizaciones por segundo
+  ritmoLuzUltimo = millis();
+  float k = brilloRitmo(vibPatron, millis() - vibPatronInicio);
+  analogWrite(Rpin, (int)(colorR.toInt() * k));
+  analogWrite(Gpin, (int)(colorG.toInt() * k));
+  analogWrite(Bpin, (int)(colorB.toInt() * k));
 }
 
 void aplicarPasoEfecto(int i) {
@@ -579,13 +681,16 @@ void procesarLinea(const String &cadena) {
   // extraerValor() no distingue una clave ausente.
   int patron = (cadena.indexOf("VP=") >= 0) ? extraerValor(cadena, "VP=").toInt() : 0;
   float intensidad = valor_motor.toFloat();
-  if (intensidad > 0.0f && (patron == 1 || patron == 2)) {
+  if (intensidad > 0.0f && patron >= 1 && patron <= 3) {
     iniciarPatronVibracion(patron, intensidad);
   } else {
     detenerPatronVibracion();
     aplicarVibracion(intensidad);
   }
   actualizarColorObjetivo(lr, lg, lb, freq);
+  // Con patrón PPA, la luz la lleva el ritmo (actualizarRitmoLuz), no el
+  // parpadeo F=. F= se sigue enviando para cubos con firmware anterior.
+  if (vibPatron != 0) { medioPeriodoMs = 0; ritmoLuzActivo = true; }
 }
 
 // Acepta/mantiene la conexión persistente del maestro y arma las
@@ -701,6 +806,7 @@ void loop() {
   actualizarEfecto();
   actualizarParpadeo();
   actualizarPatronVibracion();
+  actualizarRitmoLuz();
   actualizarVibracion();
 }
 

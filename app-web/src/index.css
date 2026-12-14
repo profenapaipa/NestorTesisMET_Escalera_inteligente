@@ -76,6 +76,19 @@
   --space-6: 24px;
 }
 
+/* La interfaz es oscura: los controles nativos (barras de desplazamiento,
+   selectores, campos) se pintan oscuros en Windows. Los documentos .doc de
+   los informes son claros y vuelven al esquema claro (revisión Vercel, 2026-12-13). */
+:root { color-scheme: dark; }
+/* Saltar al contenido: fuera de la vista hasta recibir el foco del teclado. */
+.saltar-contenido {
+  position: absolute; left: 8px; top: -48px; z-index: 1000;
+  padding: 8px 14px; border-radius: var(--radius);
+  background: var(--color-blue); color: #fff; font-weight: 700; text-decoration: none;
+}
+.saltar-contenido:focus { top: 8px; outline: 2px solid var(--color-paper); outline-offset: 2px; }
+.doc { color-scheme: light; }
+
 body {
   background: var(--color-bg);
   color: var(--color-paper);

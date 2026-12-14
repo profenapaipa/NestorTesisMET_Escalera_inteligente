@@ -14,7 +14,7 @@ import { toCsvGeneric, downloadFile, nowIso } from '../bitacora/csv'
 
 export type EventoCuboTipo =
   | 'posiciones' | 'esclavo_conectado' | 'esclavo_desconectado'
-  | 'base_conectada' | 'base_desconectada' | 'senal_apagada_automatica' | 'falla_movimiento'
+  | 'base_conectada' | 'base_desconectada' | 'senal_apagada_automatica' | 'senal_apagada_por_jugada' | 'falla_movimiento'
   | 'victoria' | 'derrota' | 'cubo_no_detectado'
   // Control de partida ("intentos"): agrupados por intentoId, ver App.tsx.
   | 'intento_iniciado' | 'intento_finalizado' | 'reinicio_manual' | 'tablero_reordenado'

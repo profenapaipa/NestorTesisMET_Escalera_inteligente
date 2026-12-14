@@ -128,7 +128,10 @@ export default function PantallaInicio({ onAbrir }: { onAbrir: (participante: st
         <div style={{ borderTop: '1px solid var(--color-line)', paddingTop: '16px' }}>
           <label style={{ display: 'block', marginBottom: '12px' }}>
             <span style={{ ...sectionLabel, color: 'var(--color-blue)' }}>Nuevo participante</span>
-            <input autoFocus value={participante} onChange={e => setParticipante(e.target.value)}
+            {/* Foco automático solo con ratón o trackpad: en celular y tableta
+                abriría el teclado sin que nadie lo pida (revisión Vercel, 2026-12-13). */}
+            <input autoFocus={typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches}
+              value={participante} onChange={e => setParticipante(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !(e.nativeEvent.isComposing || e.keyCode === 229)) abrir() }}
               placeholder="nombre de quien juega la sesión" style={{ ...campo, marginTop: '7px' }} />
           </label>

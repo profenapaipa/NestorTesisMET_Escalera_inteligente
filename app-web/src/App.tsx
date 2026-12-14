@@ -23,6 +23,7 @@ import PruebaBase from './components/control/PruebaBase'
 import GuiaEncendido from './components/control/GuiaEncendido'
 import { playPpaFeedback, playError, playCountdownBeep } from './core/utils/ppaTones'
 import { PPA_HEX, PPA_TEXT, PPA_LABEL, ppaRgba, AUTO_OFF_MS, type PPAPhase, EFECTOS } from './core/ppa/ppaColors'
+import { duracionSenalMs } from './core/ppa/ritmoPpa'
 import { efectoCuenta } from './core/ppa/efectosCubo'
 import { type Board, physicalLegalMoves, physicalOffset, physicalWindow, physicalWindowCanonico, computeWinBoard, boardsEqual, isStuck } from './core/simulation/laEscaleraRules'
 import { classifyAttempt, explainError } from './core/simulation/tutor'
@@ -999,6 +1000,35 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
     // firmware para uso manual/depuración por Monitor Serial.
   }
 
+  // Sonido en curso de la señal de cada cubo, para poder detenerlo antes de que termine.
+  const sonidosSenal = useRef(new Map<number, () => void>())
+  function detenerSonidoSenal(cubeId: number) {
+    sonidosSenal.current.get(cubeId)?.()
+    sonidosSenal.current.delete(cubeId)
+  }
+
+  // Actuar se apaga cuando el jugador actúa (decisión de Nestor, 2026-12-14): en cuanto levanta
+  // CUALQUIER cubo, se apagan luz, vibración y sonido de toda señal Actuar en curso. Pausar y Pensar
+  // siempre terminan su duración. Solo se envía la orden de volver al color de equipo (la misma de
+  // apagarSenal) y solo si hay un Actuar encendido: no agrega tráfico constante ni toca la latencia.
+  // Queda en la bitácora y como «señal apagada» en los marcadores, con la hora del levantamiento.
+  useEffect(() => {
+    const levantado = gameState.liftedCube
+    if (levantado == null) return
+    const conActuar = Object.entries(cubeActions).filter(([, a]) => a === 'actuar').map(([id]) => Number(id))
+    for (const cubeId of conActuar) {
+      detenerSonidoSenal(cubeId)
+      cancelarSenal(cubeId)
+      setCubeActions(prev => { const next = { ...prev }; delete next[cubeId]; return next })
+      sendSustained(cubeId, { tier: 'equipo_reposo' }, true)
+      logCuboEvent({ tipo: 'senal_apagada_por_jugada', detalle: `Señal ACTUAR del cubo #${cubeId} apagada: el jugador levantó el cubo #${levantado}` })
+      registrarMarcador('senal_estado_inicial', `Señal ACTUAR del cubo #${cubeId} apagada al levantar el cubo #${levantado}`, 'tablero')
+    }
+    // Solo reacciona al levantar un cubo: si dependiera de cubeActions, un Actuar enviado con un cubo
+    // ya levantado se apagaría en el acto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameState.liftedCube])
+
   // Cancela el apagado automático de uno o de todos los cubos.
   function cancelarSenal(cubeId: number) {
     quitarTemporizador(actionTimers.current.get(cubeId))
@@ -1026,8 +1056,8 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
       // estado: si esto expiraba durante un bloqueo/victoria/pausa, apagaba
       // ese cubo a color de equipo por encima de la señal de sesión vigente.
       setCubeActions(prev => { const next = { ...prev }; delete next[cubeId]; return next })
-      logCuboEvent({ tipo: 'senal_apagada_automatica', detalle: `Señal del cubo #${cubeId} apagada automáticamente tras ${AUTO_OFF_MS / 1000}s (estado inicial)` })
-    }, AUTO_OFF_MS))
+      logCuboEvent({ tipo: 'senal_apagada_automatica', detalle: `Señal del cubo #${cubeId} apagada automáticamente tras ${duracionSenalMs(a) / 1000}s (estado inicial)` })
+    }, duracionSenalMs(a)))
   }
   function showNoSel() {
     if (warnTimer.current) clearTimeout(warnTimer.current)
@@ -1041,7 +1071,9 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
     setCubeActions(prev => ({ ...prev, [cubeId]: a }))
     sendSustained(cubeId, { tier: 'ppa_manual', accion: a }, true)
     triggerAction(a, cubeId)
-    playPpaFeedback(a, AUTO_OFF_MS / 1000)
+    // Cada fase dura sus ciclos completos (ritmoPpa.ts); se guarda cómo detener el sonido.
+    sonidosSenal.current.get(cubeId)?.()
+    sonidosSenal.current.set(cubeId, playPpaFeedback(a, duracionSenalMs(a) / 1000))
     registrarMarcador(`senal_${a}` as TipoMarcador, `Señal ${a.toUpperCase()} al cubo #${cubeId}`, 'operador')
   }
 
@@ -1064,6 +1096,7 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
   function apagarSenal() {
     if (selectedCubeId === null) { showNoSel(); return }
     const cubeId = selectedCubeId
+    detenerSonidoSenal(cubeId)
     cancelarSenal(cubeId)
     setCubeActions(prev => { const next = { ...prev }; delete next[cubeId]; return next })
     // Mismo paso atrás que sendAction: envío directo, no delegado al efecto.
