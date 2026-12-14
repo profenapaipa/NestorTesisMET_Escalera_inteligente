@@ -71,10 +71,8 @@ export function whyNoMoves(board: Board, index: number, prev?: Board | null): st
   return 'Esta ficha no puede moverse ahora.'
 }
 
-// Texto descriptivo, sin elogio: decisión de Nestor (2026-12-13). Un refuerzo
-// positivo («¡Bien!», «¡Muy bien!») puede incidir en lo que mide la
-// investigación; queda como pregunta para un estudio futuro (ver
-// DECISIONES_PROYECTO.md). Aquí solo se describe lo que pasó.
+// Texto descriptivo, sin elogio por jugada (decisión de Nestor, 2026-12-13):
+// aquí solo se describe lo que pasó, sin «¡Bien!» ni «¡Muy bien!».
 export function successText(kind: MoveKind, team: Team, hacia?: 'derecha' | 'izquierda'): string {
   const t = TEAM_NAME[team]
   const otro = TEAM_NAME[team === 'A' ? 'B' : 'A'].ficha

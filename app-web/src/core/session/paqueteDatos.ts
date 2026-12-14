@@ -295,7 +295,7 @@ export function construirPaquete(s: SesionParaPaquete, o: OpcionesPaquete): Arch
       activaciones: med.activaciones, descartadas: med.descartadas, fuera_de_intento: med.fueraDeIntento,
       decisiones: { con_senal: med.conSenal.n, sugerida_descartada: med.descartada.n, sin_senal: med.sinSenal.n },
     },
-    ecuaciones: 'main.tex, sección «Fundamento matemático de las métricas de análisis» (ecuaciones 3.2 a 3.17)',
+    ecuaciones: 'el documento de referencia, sección «Fundamento matemático de las métricas de análisis» (ecuaciones 3.2 a 3.17)',
     agente: o.agente ?? null,
     campos: CAMPOS_SESION,
   }
@@ -311,7 +311,7 @@ export function construirPaquete(s: SesionParaPaquete, o: OpcionesPaquete): Arch
     '',
     '- `intentos.csv` tiene una fila por intento; `movimientos.csv`, una por movimiento del intento (clave: `seccion`, `intento`, `k`); `eventos.csv`, una por evento de la bitácora.',
     '- `mediacion_decisiones.csv` repite, para las decisiones reales, el grupo del análisis de la mediación; también está en `movimientos.csv` (`grupo_mediacion`).',
-    '- `marcadores_eeg.csv` y `ventanas.csv` son lo que se necesita para alinear con un registro EEG: ver herramientas/sincronizar_eeg.py.',
+    '- `marcadores_eeg.csv` y `ventanas.csv` son lo que se necesita para alinear con un registro EEG: ver la herramienta de alineación EEG (no incluida en esta versión pública).',
     '',
     '## Lo que hay que saber antes de analizar',
     '',

@@ -13,7 +13,7 @@ import { NOMBRE_SECCION, REGLA_DE_ERROR, type IntentoSesion, type Seccion } from
 // umbrales que antes pintaban un semáforo no tenían respaldo en la tesis ni en
 // la bibliografía, y se retiraron. La interpretación pedagógica es del docente.
 //
-// Las ecuaciones viven en main.tex, sección «Fundamento matemático de las
+// Las ecuaciones viven en el documento de referencia, sección «Fundamento matemático de las
 // métricas de análisis» (3.2 a 3.17) y se calculan en core/simulation/metricas.ts.
 
 export const n2 = (x: number) => x.toFixed(2)
@@ -180,7 +180,7 @@ export function tendencia(valores: (number | null)[]): Tendencia {
 
 // La tendencia de la ramificación en cada nivel con cuatro intentos o más. Es la
 // única lectura de tendencia que hacen los informes: dentro de un nivel, con su
-// error, y sin mezclar niveles (ver «Estratificación por nivel» en main.tex).
+// error, y sin mezclar niveles (ver «Estratificación por nivel» en el documento de referencia).
 export function tendenciasDeRamificacion(intentos: IntentoSesion[]): string {
   const porNivel = tendenciasPorNivel(intentos, i => i.metricas.ramificacion).filter(x => x.tendencia.n >= 4)
   if (!porNivel.length) return 'ningún nivel tiene todavía cuatro intentos o más: no se calcula una tendencia'

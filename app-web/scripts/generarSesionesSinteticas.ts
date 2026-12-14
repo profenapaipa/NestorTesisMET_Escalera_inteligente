@@ -4,7 +4,7 @@
 // que usa la aplicación, a partir de una semilla fija, así que se pueden
 // regenerar idénticas. No contienen datos de ningún participante. Sustituyen a
 // las bitácoras reales que se incluían antes como ejemplo (retiradas el
-// 2026-11-20 por protección de datos; ver PENDIENTES_TESIS.md).
+// 2026-11-20 por protección de datos; ver las notas internas del proyecto).
 //
 // El jugador simulado elige, con probabilidad `pericia`, la jugada que más lo
 // acerca a la meta (distancia en el grafo, respetando la Regla 2) y, si no,

@@ -250,7 +250,7 @@ export function PersonField({ label, value, onConfirm, onClear, placeholder = 'n
             }}
             placeholder={placeholder}
             autoFocus
-            title="Escribe el nombre y confirma con Enter — queda en cada evento de la bitácora. No es un identificador oficial del proyecto (ver DECISIONES_PROYECTO.md)."
+            title="Escribe el nombre y confirma con Enter — queda en cada evento de la bitácora. No es un identificador oficial del proyecto (ver las notas internas del proyecto)."
             style={{
               background: 'rgba(69,137,255,0.08)', border: '1px solid var(--color-blue)',
               borderRadius: 'var(--radius)', padding: '8px 10px', color: 'var(--color-paper)', fontSize: '14px',

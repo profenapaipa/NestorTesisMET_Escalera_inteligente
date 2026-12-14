@@ -69,8 +69,8 @@ chk(v.movimientos === 0 && v.ramificacion === null && v.tasaAcierto === null, 'i
 // decide la aplicación: lo asigna LaTeX contando las ecuaciones del capítulo,
 // así que basta con insertar una ecuación antes para que todos los posteriores
 // se desplacen y los informes empiecen a citar mal. Aquí se recalcula la
-// numeración leyendo main.tex y se compara con la que muestran los informes.
-const TESIS = '../../../Trabajo_de_Grado_MET_Nestor_Paipa/main.tex'
+// numeración leyendo el documento de referencia y se compara con la que muestran los informes.
+const TESIS = process.env.ESCALERA_REFERENCIA_TEX ?? ''
 // Qué ecuación corresponde a cada métrica de los informes.
 const ETIQUETA: Record<string, string[]> = {
   'D*': ['eq:optimo'], 'δ': ['eq:grados_libertad'], 'Q': ['eq:circuidad'], 'E': ['eq:eficiencia'],
@@ -79,7 +79,7 @@ const ETIQUETA: Record<string, string[]> = {
   'β': ['eq:buclicidad_norm'], 'μ': ['eq:ciclomatico'], 't': ['eq:tiempos'],
 }
 if (!existsSync(TESIS)) {
-  console.log('\n(no se encontró main.tex: se omite la comprobación de la numeración de ecuaciones)')
+  console.log('\n(no se encontró el documento de referencia: se omite la comprobación de la numeración de ecuaciones)')
 } else {
   const tex = readFileSync(TESIS, 'utf8')
   const capitulos = [...tex.matchAll(/\\chapter\{/g)].map(m => m.index ?? 0)
@@ -97,10 +97,10 @@ if (!existsSync(TESIS)) {
     const metrica = METRICAS.find(x => x.simbolo === simbolo)
     if (!metrica) { chk(false, `la métrica «${simbolo}» ya no está en los informes`); continue }
     const numeros = etiquetas.map(e => numeroDe.get(e))
-    if (numeros.some(x => !x)) { chk(false, `main.tex no tiene la ecuación ${etiquetas.join(' ni ')}`); continue }
+    if (numeros.some(x => !x)) { chk(false, `el documento de referencia no tiene la ecuación ${etiquetas.join(' ni ')}`); continue }
     const esperado = 'ec. ' + numeros.join(' y ')
     chk(metrica.numero === esperado,
-      `${simbolo}: el informe cita «${metrica.numero}» y en main.tex esa ecuación es la ${numeros.join(' y ')}`)
+      `${simbolo}: el informe cita «${metrica.numero}» y en el documento de referencia esa ecuación es la ${numeros.join(' y ')}`)
   }
 
   // Los comentarios del código también citan ecuaciones («ec. 3.8»). Si se inserta
@@ -127,10 +127,10 @@ if (!existsSync(TESIS)) {
     const m = patron.exec(texto)
     const real = numeroDe.get(etiqueta)
     if (!m) { chk(false, `${archivo}: no encuentro el comentario que cita ${etiqueta} (¿se reescribió? actualiza CITAS)`); continue }
-    chk(m[1] === real, `${archivo.split('/').pop()}: el comentario de ${etiqueta} cita ec. ${m[1]} y en main.tex es la ${real}`)
+    chk(m[1] === real, `${archivo.split('/').pop()}: el comentario de ${etiqueta} cita ec. ${m[1]} y en el documento de referencia es la ${real}`)
   }
-  console.log(`\nNumeración comprobada contra main.tex: ${numeroDe.size} ecuaciones etiquetadas.`)
+  console.log(`\nNumeración comprobada contra el documento de referencia: ${numeroDe.size} ecuaciones etiquetadas.`)
 }
 
 if (fallos) { console.error(`\n${fallos} fallos`); process.exit(1) }
-console.log('\nMÉTRICAS OK: coinciden con las ecuaciones de main.tex, con su numeración y con el cálculo independiente.')
+console.log('\nMÉTRICAS OK: coinciden con las ecuaciones del documento de referencia, con su numeración y con el cálculo independiente.')

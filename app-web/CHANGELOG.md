@@ -66,7 +66,7 @@ Las versiones de 0.1.0 a 0.8.0 se asignaron después, a partir de los hitos del 
 - **Celular y tableta:** el campo «Nuevo participante» ya no abre el teclado solo.
 - **Controles nativos oscuros** (`color-scheme: dark`); los informes `.doc` siguen claros.
 - **Limpieza:** se quitaron `Platform`, `PlatformConfigPopup` y `CubeConfigPopup`, sin uso (Fase 4 de `docs/REDISENO_UI.md`).
-- **Sin elogio por jugada:** durante el juego y la simulación, los textos de jugada describen sin elogiar (se quitan «¡Bien!» y «¡Muy bien!»). Un elogio jugada a jugada puede incidir en lo que se mide; su efecto queda para un estudio futuro. «¡Lo lograste!» al final y el Tutorial gamificado se mantienen (`DECISIONES_PROYECTO.md`, 2026-12-13).
+- **Sin elogio por jugada:** durante el juego y la simulación, los textos de jugada describen sin elogiar (se quitan «¡Bien!» y «¡Muy bien!»). «¡Lo lograste!» al final y el Tutorial gamificado se mantienen.
 - **Corrección:** los colores de Pensar y Actuar en pantalla no eran los del LED del cubo (#e6e600 y #00cc44 frente a #ffff66 y #00ff00); ahora salen del mismo valor que recibe el cubo.
 
 ## 0.14.9 · intentos anteriores tenues en el grafo

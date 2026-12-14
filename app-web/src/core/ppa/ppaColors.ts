@@ -4,7 +4,7 @@
 // (#0000ff, igual al color de reposo del equipo A — indistinguible) a un
 // celeste bien diferenciado, y su vibración se subió del 20% al 45%: el
 // autor reportó que el motor de moneda no llega a girar al 20% (ver
-// PENDIENTES_TESIS.md, "Frecuencia de vibración de Pausar imperceptible").
+// las notas internas del proyecto, "Frecuencia de vibración de Pausar imperceptible").
 // El valor exacto sigue sin calibrar contra hardware real.
 
 import { RITMO_TRAMOS } from './ritmoPpa'
@@ -16,7 +16,7 @@ export type PPAPhase = 'pausar' | 'pensar' | 'actuar'
 export const AUTO_OFF_MS = 5000
 
 // Fallas consecutivas necesarias para que se acumule la sugerencia de
-// Pausar (ver DECISIONES_PROYECTO.md, "Criterios de activación PPA").
+// Pausar (ver las notas internas del proyecto, "Criterios de activación PPA").
 export const FALLAS_PARA_PAUSAR = 2
 
 export const PPA_RGB: Record<PPAPhase, [number, number, number]> = {

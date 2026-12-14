@@ -37,7 +37,7 @@ function guardarEnDisco(sesion, registro) {
 // marcadores del OpenBCI GUI, si la versión instalada lo tiene), cada
 // marcador se manda también como texto con su código numérico. La sincronización principal NO depende de esto: se hace
 // después por la hora del reloj (columna Timestamp del archivo de OpenBCI),
-// ver herramientas/sincronizar_eeg.py.
+// ver la herramienta de alineación EEG (no incluida en esta versión pública).
 const destinoMarcadores = (() => {
   const v = process.env.OPENBCI_MARCADORES
   if (!v) return null
@@ -303,7 +303,7 @@ io.on("connection", (socket) => {
     if (udpMarcadores && data.marcador?.codigo != null && !marcadorUdpRepetido(data)) {
       const tsEnvio = Date.now()
       udpMarcadores.send(Buffer.from(String(data.marcador.codigo)), destinoMarcadores.port, destinoMarcadores.host)
-      // Nivel 1 de sincronización (ver herramientas/sincronizar_eeg.py): se anota
+      // Nivel 1 de sincronización (ver la herramienta de alineación EEG (no incluida en esta versión pública)): se anota
       // cuándo salió el datagrama. Comparado con la hora que el GUI graba para ese
       // marcador, la diferencia mide el retraso del tramo navegador → backend → GUI.
       guardarEnDisco(data.sesion, { registro: 'marcador_udp', codigo: data.marcador.codigo, tsMs: data.marcador.tsMs, tsEnvio })

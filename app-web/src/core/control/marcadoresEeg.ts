@@ -3,7 +3,7 @@
 // El archivo crudo del OpenBCI GUI trae en cada muestra la hora del PC
 // (columna "Timestamp", segundos Unix). Cada marcador lleva la hora del
 // mismo reloj en que ocurrió el evento, así que basta con buscar la muestra
-// más cercana — lo hace herramientas/sincronizar_eeg.py, que además deja un
+// más cercana — lo hace la herramienta de alineación EEG (no incluida en esta versión pública), que además deja un
 // archivo de eventos listo para importar en EEGLAB.
 //
 // Para las jugadas del tablero la hora no es la de llegada a la pantalla

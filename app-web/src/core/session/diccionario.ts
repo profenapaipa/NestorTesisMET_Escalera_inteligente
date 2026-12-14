@@ -7,7 +7,7 @@
 // comprueba lo contrario —que toda columna documentada se exporta—, el
 // diccionario no puede desactualizarse sin que la compilación se detenga.
 //
-// Los símbolos son los de main.tex, sección «Fundamento matemático de las
+// Los símbolos son los del documento de referencia, sección «Fundamento matemático de las
 // métricas de análisis» (ecuaciones 3.2 a 3.17).
 
 import { CODIGOS_MARCADOR } from '../control/marcadoresEeg'
@@ -18,7 +18,7 @@ export type Columna = {
   nombre: string
   tipo: TipoColumna
   unidad?: string
-  ecuacion?: string // número de ecuación de main.tex
+  ecuacion?: string // número de ecuación del documento de referencia
   descripcion: string
   vacio?: string // cuándo va vacía: nunca se usa 0 ni «—» para un dato ausente
 }
@@ -183,7 +183,7 @@ export const TABLAS: Record<string, TablaDef> = {
       { nombre: 'inicio_utc', tipo: 'fecha-hora', descripcion: 'Inicio en ISO 8601 UTC.' },
       { nombre: 'fin_utc', tipo: 'fecha-hora', descripcion: 'Fin en ISO 8601 UTC.' },
       { nombre: 'duracion_ms', tipo: 'entero', unidad: 'ms', descripcion: 'Duración de la ventana.' },
-      { nombre: 'inicio_muestra', tipo: 'entero', descripcion: 'Muestra del EEG en que empieza. La completa herramientas/sincronizar_eeg.py.', vacio: 'todavía no alineado con un registro EEG' },
+      { nombre: 'inicio_muestra', tipo: 'entero', descripcion: 'Muestra del EEG en que empieza. La completa la herramienta de alineación EEG (no incluida en esta versión pública).', vacio: 'todavía no alineado con un registro EEG' },
       { nombre: 'fin_muestra', tipo: 'entero', descripcion: 'Muestra del EEG en que termina.', vacio: 'todavía no alineado con un registro EEG' },
     ],
   },
@@ -275,7 +275,7 @@ export const CAMPOS_SESION: { campo: string; descripcion: string }[] = [
   { campo: 'versiones_ppa', descripcion: 'Versiones de la configuración PPA vigentes en los eventos.' },
   { campo: 'reloj', descripcion: 'Fuente de la hora (reloj del computador), y `saltos_de_reloj`: ajustes del reloj del sistema detectados durante la sesión, que desplazarían los tiempos.' },
   { campo: 'tiempos', descripcion: 'Qué significa cada hora: `fisico_estimado`, `pantalla` y el origen de tiempos `juego_listo`.' },
-  { campo: 'ecuaciones', descripcion: 'Dónde está la definición de cada símbolo (main.tex, sección «Fundamento matemático de las métricas de análisis»).' },
+  { campo: 'ecuaciones', descripcion: 'Dónde está la definición de cada símbolo (el documento de referencia, sección «Fundamento matemático de las métricas de análisis»).' },
 ]
 
 function filaMd(c: Columna): string {

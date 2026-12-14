@@ -13,7 +13,7 @@ import { PERFILES_SIMULADOS } from './perfilesSimulados'
 // NUNCA se incluyen aquí bitácoras reales: son datos de participantes (en su
 // mayoría menores de edad) y la versión publicada las entregaría a cualquier
 // visitante. Las que se incluían antes se retiraron el 2026-11-20 (ver
-// PENDIENTES_TESIS.md).
+// las notas internas del proyecto).
 //
 // Condiciones: se hace UNA sola vez por navegador (queda una marca), nunca
 // sobrescribe nada de quien use la aplicación, y las sesiones quedan

@@ -28,7 +28,7 @@
 //      podían recibir comandos nuevos ni detectar una caída de WiFi
 //      mientras "parpadeaba"). Ahora es una máquina de estados basada
 //      en millis() que se actualiza en cada vuelta de loop().
-//  Los pendientes ya registrados en PENDIENTES_TESIS.md, sección
+//  Los pendientes ya registrados en las notas internas del proyecto, sección
 //  "Configuración sensorial PPA de los cubos (Tabla 4.1)" siguen
 //  abiertos y no se tocan en este cambio:
 //   - Recalibrar la intensidad de vibración de Pausar.

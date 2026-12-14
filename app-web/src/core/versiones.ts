@@ -51,7 +51,7 @@ export const HISTORIAL_VERSIONES: Version[] = [
       m('En celular y tableta, el campo «Nuevo participante» ya no abre el teclado solo al entrar.'),
       m('Los controles nativos (barras de desplazamiento, selectores) se pintan oscuros como la interfaz; los informes siguen claros.'),
       m('Se quitaron tres componentes sin uso de la versión anterior de la interfaz.'),
-      m('Sin elogio por jugada: durante el juego y la simulación, los textos de jugada describen lo que pasó sin «¡Bien!» ni «¡Muy bien!». Un elogio jugada a jugada puede incidir en lo que mide la investigación; su efecto queda para un estudio futuro. «¡Lo lograste!» al final de la partida y el Tutorial gamificado se mantienen.'),
+      m('Sin elogio por jugada: durante el juego y la simulación, los textos de jugada describen lo que pasó sin «¡Bien!» ni «¡Muy bien!». «¡Lo lograste!» al final de la partida y el Tutorial gamificado se mantienen.'),
       c('Los colores de Pensar y Actuar en la pantalla no eran los del LED del cubo: ahora salen del mismo valor que recibe el cubo.'),
     ],
   },

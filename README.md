@@ -15,7 +15,6 @@ Sin hardware funcionan el Tutorial guiado, la Simulación libre, el Control simu
 | `app-web/` | Aplicación React + TypeScript + Vite (vistas, motor de reglas, grafo, métricas, informes). |
 | `backend/` | Servidor Node.js (Express + Socket.IO) entre la aplicación y el maestro ESP32. |
 | `firmware/` | Firmware v3 del maestro (`Maestro_v3`, ESP32) y de los cubos (`Cubo_Esclavo_v3`, ESP32-C3). |
-| `herramientas/` | Scripts de análisis: prueba de banco y sincronización con EEG. |
 | `docs/` | Manual de encendido y conexiones, guía de ensayo y estado visual de los cubos. |
 
 ## Uso local

@@ -751,7 +751,7 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
   // con el seguimiento de identidades (solo con un tablero asentado).
   const avisosBase: string[] = []
   if (casillasCiegas.length > 0 && casillasCiegas.length < 6) {
-    avisosBase.push(`Casilla${casillasCiegas.length > 1 ? 's' : ''} ${casillasCiegas.join(', ')}: no ha${casillasCiegas.length > 1 ? 'n' : ''} cambiado ni una vez mientras las demás sí — la base no ve cuando se levanta el cubo de ahí (posible falla del pin, del cable o del contacto de esa casilla). Para saber si es la base o el cubo, intercambia de casilla dos cubos. Mientras tanto, pulsa «Reidentificar cubos (IP)» tras mover cubos de esas casillas. Ver GUIA_ENSAYO_SESION.md, sección 1.`)
+    avisosBase.push(`Casilla${casillasCiegas.length > 1 ? 's' : ''} ${casillasCiegas.join(', ')}: no ha${casillasCiegas.length > 1 ? 'n' : ''} cambiado ni una vez mientras las demás sí — la base no ve cuando se levanta el cubo de ahí (posible falla del pin, del cable o del contacto de esa casilla). Para saber si es la base o el cubo, intercambia de casilla dos cubos. Mientras tanto, pulsa «Reidentificar cubos (IP)» tras mover cubos de esas casillas.`)
   }
   if (presencia && presencia.filter(x => x === 1).length > 10) {
     avisosBase.push('La base detecta más de 10 cubos: una casilla se quedó «ocupada» aunque el cubo ya no está (posible falla de esa casilla).')
@@ -864,7 +864,7 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
       // Detección real de fallas: compara el último estado asentado
       // (antes de que se levantara este cubo) contra el nuevo, usando las
       // mismas reglas del juego (laEscaleraRules) — el criterio real de
-      // Pausar/Pensar en main.tex ("dos movimientos que no corresponden a
+      // Pausar/Pensar en el documento de referencia ("dos movimientos que no corresponden a
       // una opción válida"). Solo informa (medidor); nunca activa nada.
       const prevSettled = lastSettledPositionsRef.current
       const fromIdx = prevSettled.findIndex((v, i) => v !== 0 && positions[i] === 0)
@@ -877,7 +877,7 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
           setFallo(null)
           turnStartRef.current = Date.now()
         } else {
-          // Segundo paso del algoritmo de dos pasos (DECISIONES_PROYECTO.md,
+          // Segundo paso del algoritmo de dos pasos (las notas internas del proyecto,
           // "Distinción entre cubo levantado y cubo desconectado"): un cambio
           // de posición que no corresponde a un movimiento legal no se
           // asume automáticamente como falla — primero se revisa la señal
@@ -991,7 +991,7 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
     // Antes: socket.emit('restaurarCubos', 'restaurar') incondicional en
     // cada evento de posición — esa fue la causa del bug de "restaurar"
     // corregido el 2026-09-18 (ver Cubo_Esclavo_v3.ino y
-    // PENDIENTES_TESIS.md): apagaba a negro cualquier cubo ya modificado
+    // las notas internas del proyecto): apagaba a negro cualquier cubo ya modificado
     // con solo que OTRO cubo cambiara de posición. Se retira del todo: el
     // resolutor único (sendSustained/sendSustainedAll, más abajo) ya sabe
     // en todo momento qué debe mostrar cada cubo y lo manda explícito
@@ -2058,7 +2058,7 @@ function App({ onSnapshot, operatorId, setOperatorId }: {
               onCsv={exportOperatorEventsCsv} onJson={exportOperatorEventsJson} />
           </div>
           {/* Marcadores para alinear con el EEG (hora del PC, la misma de la
-              columna Timestamp del OpenBCI GUI) — ver herramientas/sincronizar_eeg.py.
+              columna Timestamp del OpenBCI GUI) — ver la herramienta de alineación EEG (no incluida en esta versión pública).
               Todo se guarda además en disco en el backend, evento a evento. */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginTop: '12px', fontSize: '12px', color: 'var(--color-paper-dim)' }}>
             <span>

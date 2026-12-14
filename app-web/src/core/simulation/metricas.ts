@@ -1,5 +1,5 @@
 // Métricas de trayectoria del juego La Escalera, según las ecuaciones de
-// main.tex, sección "Fundamento matemático de las métricas de análisis"
+// el documento de referencia, sección "Fundamento matemático de las métricas de análisis"
 // (3.2 a 3.17). Se calculan sobre el recorrido del aprendiz proyectado
 // sobre el grafo de estados: el paseo W = (s0, s1, …, sL).
 //
@@ -404,7 +404,7 @@ export function tendenciaDe(ys: number[]): TendenciaNum {
 }
 
 // Una tendencia por nivel: comparar dentro del mismo nivel y nunca entre niveles
-// distintos (ver «Estratificación por nivel» en main.tex). Los intentos se
+// distintos (ver «Estratificación por nivel» en el documento de referencia). Los intentos se
 // toman en el orden en que vienen.
 export function tendenciasPorNivel(
   intentos: IntentoRegistrado[], valor: (i: IntentoRegistrado) => number | null,

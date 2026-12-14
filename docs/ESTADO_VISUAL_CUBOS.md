@@ -1,7 +1,7 @@
 # Estado visual de los cubos — resolutor único y tabla de prioridad
 
 *Creado 2026-09-18, a partir de la Fase 2 (control de partida y código de
-colores, ver `ESTADO_PROYECTO.md`/`PENDIENTES_TESIS.md`) y de los dos bugs ya
+colores, ver las notas internas del proyecto) y de los dos bugs ya
 encontrados y corregidos en la primera prueba con hardware real de esa misma
 fecha (señal de conexión EF=1/EF=2 retirada; `"restaurar"` corregido para no
 apagar a negro). Ambos bugs tenían la misma causa raíz: distintos comandos
@@ -304,7 +304,7 @@ comprobaciones, 4 corridas seguidas sin fallas ni caídas de conexión.
 ## Batería, latencia, EEG y bitácora en disco (2026-10-16, 2ª parte)
 
 Lo que faltaba para una sesión real (detalle operativo en
-`GUIA_ENSAYO_SESION.md`):
+la guía interna de ensayo):
 
 1. **Telemetría de cada cubo** (`Cubo_Esclavo_v3.ino`): cada 5 s manda
    `EST=mv,rssi,reinicio,segundos` por su socket. El maestro la lee sin
@@ -316,7 +316,7 @@ Lo que faltaba para una sesión real (detalle operativo en
    (`BATERIA_PIN = -1`, decisión del autor: no modificar los cubos). Todo lo
    demás ya la soporta — pila bajo cada cubo, aviso < 20 %, `bateria_baja` —
    y aparece sola al soldar un divisor 100k/100k a GPIO1 y poner
-   `BATERIA_PIN = 1` (próxima versión, ver `GUIA_ENSAYO_SESION.md` §2). No
+   `BATERIA_PIN = 1` (próxima versión, ver la guía interna de ensayo). No
    se muestra en la vista del jugador.
 2. **Latencia medida**: el maestro sella cada evento (`edadMs`: lo que
    esperó en el maestro; `rttMs`: lo que tardó el POST anterior), el backend
@@ -326,7 +326,7 @@ Lo que faltaba para una sesión real (detalle operativo en
    cubo levantado, jugada válida/inválida, pausas, señales PPA, fin. Las
    jugadas llevan la hora física estimada, no la de llegada. Se descargan
    en CSV y se alinean con el archivo del OpenBCI GUI con
-   `herramientas/sincronizar_eeg.py` (salida importable en EEGLAB).
+   la herramienta de alineación EEG (no incluida en esta versión pública) (salida importable en EEGLAB).
 4. **Bitácora continua en disco**: cada evento, decisión y marcador se
    agrega al instante a `Backend-Cubos-Inteligentes-main/bitacoras/<sesión>.jsonl`
    (en `.gitignore`: datos de participantes).
@@ -346,7 +346,7 @@ sincronización se probó con `Sesión 1.txt` real (125,09 Hz medidos).
 
 Con la bitácora del backend de una sesión real (1,87 h, 12 intentos, 1433
 reportes de posición distintos) se encontró y corrigió lo siguiente. El
-detalle técnico y las cifras están en `main.tex` (subsección «Verificación del
+detalle técnico y las cifras están en el documento de referencia (subsección «Verificación del
 prototipo (versión 3)») y el conexionado, en el anexo fotográfico.
 
 | Hallazgo (evidencia) | Causa | Corrección |
@@ -374,17 +374,15 @@ tarea propia del maestro, de mayor prioridad; hay que volver a medir.
 respuesta / Sin conexión), Latencia (ping, ms), Datos/s y Señal, con un botón
 «¿Qué significa?».
 
-Las cifras se reproducen con `herramientas/analizar_prueba_banco.py`.
-
 Verificado sin hardware: maestro simulado + Playwright, 50+ comprobaciones.
-**Pendiente con hardware**: ver `PENDIENTES_TESIS.md`.
+**Pendiente con hardware**: ver las notas internas del proyecto.
 
 ## Estado de verificación
 
 - ✅ **PPA confirmado en el backend (2026-09-18)**: el comando llega con el
   payload correcto (color/vibración/frecuencia de la fase enviada). El
   bloqueo real era el enlace maestro↔backend ("Base física desconectada"),
-  no el resolutor — ver PENDIENTES_TESIS.md.
+  no el resolutor — ver las notas internas del proyecto.
 - ✅ `npm run build` (`tsc -b && vite build`) del frontend, limpio (incluye
   el cambio del 2026-09-18: efecto de nivel cubo por `esclavos`).
 - ✅ `arduino-cli compile` de `Cubo_Esclavo_v3.ino` contra

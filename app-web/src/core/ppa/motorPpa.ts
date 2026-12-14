@@ -2,7 +2,7 @@
 // sin React, que comparten Control Mago de Oz, Control simulado y Simulación
 // libre.
 //
-// Principio (DECISIONES_PROYECTO.md, 2026-09-01 y 2026-11-20): la herramienta
+// Principio (las notas internas del proyecto, 2026-09-01 y 2026-11-20): la herramienta
 // es un híbrido humano–máquina. El sistema MUESTRA cuándo se cumple cada
 // criterio, de forma gráfica y discreta (un anillo que se llena), y el
 // operador ENVÍA la fase cuando lo considera pertinente. Nada se activa solo

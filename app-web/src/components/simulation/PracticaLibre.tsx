@@ -85,7 +85,7 @@ function PracticaLibre({ pares, operatorId, participante }: { pares: number; ope
     [sesion.intentos, pares])
   const previos = useMemo(() => previosPorPares[pares] ?? SIN_RECORRIDOS, [previosPorPares, pares])
 
-  // Guarda el intento terminado con sus métricas (ecuaciones de main.tex §3.3).
+  // Guarda el intento terminado con sus métricas (ecuaciones del documento de referencia §3.3).
   function registrarIntento(recorrido: number[], resultado: 'victoria' | 'bloqueo' | 'reiniciado', ms: number) {
     const tiempos = tiemposRef.current.slice(0, recorrido.length - 1)
     const m = metricasDeIntento(pares, recorrido, tiempos)

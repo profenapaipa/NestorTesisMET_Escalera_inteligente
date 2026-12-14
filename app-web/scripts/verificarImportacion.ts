@@ -71,13 +71,13 @@ for (const ruta of ARCHIVOS) {
 
 // ── Agregación ponderada frente a media por intento ──────────────────────
 //
-// La sección «Agregación e interpretación» de main.tex publica cuatro cifras
+// La sección «Agregación e interpretación» del documento de referencia publica cuatro cifras
 // concretas de estas mismas bitácoras para mostrar que las dos formas de
 // agregar no son equivalentes. Si el motor cambiara, esas cifras dejarían de
 // ser ciertas en el documento sin que nadie se enterara.
 const PUBLICADO: Record<string, { ramMedia: string; ramPond: string; bucMedia: string; bucAgreg: string }> = {
   // Calculadas con las sesiones sintéticas (semillas fijas). Si se regeneran
-  // con otras semillas, hay que actualizar estas cifras y las de main.tex.
+  // con otras semillas, hay que actualizar estas cifras y las del documento de referencia.
   'EJEMPLO-A': { ramMedia: '0.2130', ramPond: '0.1460', bucMedia: '0.0387', bucAgreg: '0.0496' },
   'EJEMPLO-B': { ramMedia: '0.5384', ramPond: '0.2614', bucMedia: '0.0106', bucAgreg: '0.0313' },
 }
@@ -136,4 +136,4 @@ for (const [quien, reg] of Object.entries(REGION)) {
 console.log('')
 if (fallos) { console.log(`>>> ${fallos} FALLOS en la importación`); process.exit(1) }
 console.log('IMPORTACIÓN OK: las bitácoras se reconstruyen con sus intentos, recorridos y métricas,')
-console.log('y las cifras de agregación que publica main.tex coinciden con el cálculo.')
+console.log('y las cifras de agregación que publica el documento de referencia coinciden con el cálculo.')

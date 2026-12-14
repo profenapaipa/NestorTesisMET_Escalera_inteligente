@@ -767,7 +767,7 @@ void intentarReconexion(int idx) {
     // azul) apenas conectaba el socket. Se retiró tras una prueba con
     // hardware real donde, después de agregar las señales de conexión
     // (EF=1/EF=2), los cubos se quedaron pegados en un color intermedio y
-    // dejaron de responder a Pausar/Pensar/Actuar — ver DECISIONES_PROYECTO.md.
+    // dejaron de responder a Pausar/Pensar/Actuar — ver las notas internas del proyecto.
     // El color de equipo vuelve a asignarse directo, sin etapa intermedia,
     // desde App.tsx (estadoInicialPayload) igual que en la versión que sí
     // funcionaba. El motor de efectos (EF=3..7) sigue activo en el cubo

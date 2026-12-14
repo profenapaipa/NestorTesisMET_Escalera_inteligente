@@ -3,7 +3,7 @@
 Orden en el que se conectan y energizan el router, el computador, el backend,
 el maestro y los cubos; qué se debe ver en cada paso; y cómo apagar. Complementa
 `GUIA_CONEXION.md` (instalación en un PC nuevo, firewall) y
-`GUIA_ENSAYO_SESION.md` (ensayo completo y mapa de pines).
+la guía interna de ensayo (ensayo completo y mapa de pines).
 
 > **Por qué importa el orden.** El maestro crea la red de los cubos en el
 > **mismo canal que el router** (el ESP32 tiene un solo radio). Si el router no
@@ -53,7 +53,7 @@ Router NombreRedLocal ◄──WiFi── Maestro (ESP32 DevKit V1) ──WiFi p
 | **6. Esperar ≈ 15 s** | Dejar que el maestro termine de levantar su red | — | No encender los cubos antes de esto |
 | **7. Cubos** | Encender **uno por uno** (interruptor lateral, con una punta, por el orificio de la pared izquierda del cubo). Esperar a que cada uno termine antes del siguiente | El cubo **parpadea en blanco N veces** (N = su número; verifica que coincide con la etiqueta) y luego queda **azul (1–5) o rojo (6–10)**. En Control sube «esclavos n/10» | **Magenta fijo** = no encuentra la red del maestro (el maestro no está listo, está lejos o el nombre/clave no coinciden): esperar; reintenta solo. **Parpadeo rojo o azul muy tenue** = batería: cargarlo |
 | **8. Comprobar** | Con los 10 encendidos, en Control | «Conectado», **10 de 10** cubos, estados «Conectado» y latencia < 30 ms en el panel de enlace | Ver la tabla de problemas |
-| **9. Base** | Botón **Probar base** (levantar y apoyar cada casilla) y luego **Reidentificar cubos (IP)** | 11/11 casillas con ✓; el tablero de pantalla igual al físico | Casillas que no cambian: ver `GUIA_ENSAYO_SESION.md` §1 |
+| **9. Base** | Botón **Probar base** (levantar y apoyar cada casilla) y luego **Reidentificar cubos (IP)** | 11/11 casillas con ✓; el tablero de pantalla igual al físico | Casillas que no cambian: ver la guía interna de ensayo |
 | **10. Vista del jugador** | «Abrir en otra ventana» y arrastrarla al segundo monitor | Solo los cubos y el cronómetro | — |
 
 **Si por error encendiste los cubos antes que el maestro:** quedan en magenta y
@@ -110,5 +110,5 @@ arrancar **antes que el router**, apágalo y enciéndelo de nuevo (paso 5).
 | Cubos magenta aunque el maestro está encendido | Maestro arrancó antes que el router, o cubos de una versión de firmware distinta | Reiniciar maestro con el router listo; cargar maestro y cubos de la misma fecha |
 | Un cubo se queda sin conexión tras apagar y encender | Falta de batería o `NUMERO_CUBO` repetido | Cargarlo; comprobar el parpadeo blanco al encender |
 | La pantalla muestra cubos desordenados y están en orden | La identidad inferida se descuadró | **Reidentificar cubos (IP)** |
-| Casilla que no detecta que el cubo sale | Pin, cable o contacto de esa casilla | **Intercambiar dos cubos de casilla**: si la falla se queda en la casilla, es la base (ver `GUIA_ENSAYO_SESION.md` §1) |
+| Casilla que no detecta que el cubo sale | Pin, cable o contacto de esa casilla | **Intercambiar dos cubos de casilla**: si la falla se queda en la casilla, es la base |
 | La señal PPA «no se siente» | Cubo con batería baja | Cargar; la vibración ya arranca a plena potencia 80 ms |

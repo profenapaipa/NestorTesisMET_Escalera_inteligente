@@ -6,7 +6,7 @@
 // (EF=<n> o M=...), así que el criterio de qué gana sobre qué vive UNA sola
 // vez, aquí, y tanto el comando físico como el color en pantalla salen de la
 // misma función. Así se evita la clase de bug ya encontrada dos veces en la
-// prueba con hardware real del 2026-09-18 (ver PENDIENTES_TESIS.md): un
+// prueba con hardware real del 2026-09-18 (ver las notas internas del proyecto): un
 // evento no relacionado pisando el estado vigente de un cubo.
 
 import { PPA_RGB, PPA_VIBRATION, PPA_VIB_PATTERN, PPA_HEX, EFECTOS, BLANCO_HEX, INVALIDO_HEX, type PPAPhase } from './ppaColors'

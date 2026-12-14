@@ -1,5 +1,5 @@
 // Bitácora de sesión, según las decisiones registradas en
-// DECISIONES_PROYECTO.md (2026-09-01): marca de tiempo ISO 8601 con
+// las notas internas del proyecto (2026-09-01): marca de tiempo ISO 8601 con
 // milisegundos, exportable a CSV y a JSON; para cada evento de PPA se
 // registra la secuencia completa (sugerencia, motivo, decisión del
 // operador, motivo del descarte, activación efectiva); cada sesión lleva
@@ -7,7 +7,7 @@
 // toda sesión de simulación queda marcada como tal (esSimulacion) para no
 // poder confundirse con una sesión real.
 //
-// "Desconexiones" (uno de los mínimos pedidos en DECISIONES_PROYECTO.md)
+// "Desconexiones" (uno de los mínimos pedidos en las notas internas del proyecto)
 // no aplica aquí: la simulación no tiene cubos físicos que puedan
 // desconectarse.
 

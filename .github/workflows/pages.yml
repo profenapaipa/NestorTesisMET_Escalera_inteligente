@@ -57,7 +57,6 @@ jobs:
           npm run importacion:verificar
           npm run ppa:verificar
           npm run datos:verificar
-          python3 -I ../herramientas/probar_sincronizar_eeg.py
 
       - name: Compilar
         run: npm run build
